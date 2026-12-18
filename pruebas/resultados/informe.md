@@ -40,8 +40,8 @@ Expresiones: **je ne sais pas** → No sé
 | --- | --- | --- | --- | --- |
 | On | on | pronombre |  | uno |
 | s' | se | pronombre |  | se |
-| est | se rencontrer | verbo | passé composé (pretérito perfecto) de *rencontrer* | Este |
-| rencontrés | se rencontrer | verbo | passé composé (pretérito perfecto) de *rencontrer* | encontrar |
+| est | se rencontrer | verbo | passé composé (pretérito perfecto) de *rencontrer* | encontrarse con |
+| rencontrés | se rencontrer | verbo | passé composé (pretérito perfecto) de *rencontrer* | encontrarse con |
 | dans | dans | preposición |  | en |
 | les | le | determinante |  | el |
 | capsules | capsule | nombre |  | cápsula |
@@ -146,7 +146,7 @@ Expresiones: **en avoir marre** → harto
 | Franchement | franchement | adverbio |  | francamente |
 | j' | je | pronombre |  | yo |
 | en | en | pronombre |  | en |
-| ai | marre | verbo | passé composé (pretérito perfecto) de *marre* | he *(subt.)* |
+| ai | marre | verbo | passé composé (pretérito perfecto) de *marre* | — |
 | marre | marre | verbo | passé composé (pretérito perfecto) de *marre* | — |
 | de | de | preposición |  | de |
 | ces | ce | determinante |  | este |
@@ -263,4 +263,4 @@ Expresiones: **un peu** → un poco
 | la | le | determinante |  | el |
 | MMA | mma | sigla |  | — |
 
-**Cobertura:** 79 de 83 palabras con contenido tienen traducción.
+**Cobertura:** 78 de 83 palabras con contenido tienen traducción.

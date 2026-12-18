@@ -45,17 +45,33 @@
         ]
       }
     },
-    "s'engager": null,
-    "truc": {
-      "noun": {
+    "engager": {
+      "verb": {
         "tr": [
-          "cosa",
-          "artilugio",
-          "cosilla",
-          "chisme"
+          "contratar",
+          "empeñar",
+          "dar en prenda",
+          "afianzar",
+          "comprometer",
+          "entablar",
+          "trabar",
+          "estar comprometido"
         ]
       }
     },
+    "s'engager": null,
+    "rencontrer": {
+      "verb": {
+        "tr": [
+          "encontrar",
+          "encontrarse con",
+          "topar",
+          "dar con",
+          "chocar contra"
+        ]
+      }
+    },
+    "se rencontrer": null,
     "revoir": {
       "verb": {
         "tr": [
@@ -63,26 +79,65 @@
         ]
       }
     },
-    "entre": {
-      "prep": {
+    "marre": null,
+    "lever": {
+      "verb": {
         "tr": [
-          "entre"
+          "levantar",
+          "alzar",
+          "elevar",
+          "llevar",
+          "erguir"
         ],
         "def": [
-          "Entre."
+          "Levantar, alzar.",
+          "Reclutar.",
+          "Recolectar.",
+          "Del sol, de un astro, salir, aparecer."
         ]
       },
-      "verb": {
+      "noun": {
         "def": [
-          "Primera persona del singular (je) del presente de indicativo de entrer.",
-          "Tercera persona del singular (il, elle, on) del presente de indicativo de entrer.",
-          "Primera persona del singular (je) del presente de subjuntivo de entrer.",
-          "Tercera persona del singular (il, elle, on) del presente de subjuntivo de entrer.",
-          "Segunda persona del singular (tu) del imperativo de entrer."
+          "Levantamiento, subida.",
+          "Momento de levantarse.",
+          "El amanecer."
+        ]
+      }
+    },
+    "se lever": {
+      "verb": {
+        "tr": [
+          "levantarse"
+        ],
+        "def": [
+          "Estar de pie uno."
+        ]
+      }
+    },
+    "hum": null,
+    "demande": {
+      "noun": {
+        "tr": [
+          "solicitud",
+          "demanda"
+        ],
+        "def": [
+          "Demanda, petición."
+        ]
+      }
+    },
+    "mariage": {
+      "noun": {
+        "tr": [
+          "boda",
+          "matrimonio",
+          "casamiento"
         ]
       }
     }
   },
+  "pronominales": 258,
+  "revoir_en_subtitulos": [],
   "palabras": 57808,
   "expresiones": 15420,
   "formas_conjugadas": 1130096,
