@@ -1,0 +1,19 @@
+=== preprocessing=dic version=v2018
+/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=dic&version=v2018
+=== preprocessing=dic version=v2024
+/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=dic&version=v2024
+=== preprocessing=dic version=latest
+/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=dic&version=latest
+=== preprocessing=alg version=v2018
+/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=alg&version=v2018
+=== preprocessing=alg version=v2024
+/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=alg&version=v2024
+=== preprocessing=alg version=latest
+/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=alg&version=latest
+=== preprocessing=moses version=v2018
+/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=moses&version=v2018
+=== preprocessing=moses version=v2024
+/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=moses&version=v2024
+=== preprocessing=moses version=latest
+/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=moses&version=latest
+=== URL dic elegida: 
