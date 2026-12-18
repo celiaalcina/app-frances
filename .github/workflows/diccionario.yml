@@ -29,11 +29,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: herramientas/diccionario/requirements.txt
 
       - name: Instalar el analizador de francés
-        run: |
-          pip install "spacy>=3.8,<3.9"
-          python -m spacy download fr_core_news_md
+        run: pip install -r requirements.txt
 
       - name: Construir diccionario y tablas de conjugación (Wiktionary)
         run: python construir.py
@@ -49,6 +49,15 @@ jobs:
             herramientas/diccionario/diccionario.json.gz
             herramientas/diccionario/conjugaciones.json.gz
           retention-days: 30
+
+      - name: Publicar el diccionario como «release» (lo descarga el análisis de episodios)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view diccionario-actual >/dev/null 2>&1 || \
+            gh release create diccionario-actual --title "Diccionario (versión actual)" \
+              --notes "Generado automáticamente desde Wiktionary y OPUS OpenSubtitles. No editar a mano." --latest=false
+          gh release upload diccionario-actual diccionario.json.gz conjugaciones.json.gz --clobber
 
       - name: Subir el informe al repositorio
         run: |

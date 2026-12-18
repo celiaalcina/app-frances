@@ -1,0 +1,66 @@
+name: Analizar episodio
+
+# Fase 0: medir cuánto tarda el análisis completo de un episodio, contando la puesta en marcha.
+# Más adelante lo lanzará Supabase al subir la extensión los subtítulos de un episodio nuevo.
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [analizar]
+
+permissions:
+  contents: read
+
+jobs:
+  analizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: herramientas/diccionario
+    steps:
+      - name: Hora de inicio
+        id: inicio
+        working-directory: .
+        run: echo "t=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: herramientas/diccionario
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: herramientas/diccionario/requirements.txt
+
+      - name: Instalar el analizador
+        run: pip install -r requirements.txt
+
+      - name: Descargar el diccionario
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download diccionario-actual -p "*.json.gz" --clobber
+
+      - name: Episodio de prueba (sintético, 1.300 frases)
+        run: |
+          python - <<'PY'
+          import json
+          fr = [l.strip() for l in open("frases_prueba.txt", encoding="utf-8") if l.strip()]
+          cues = [{"start": i * 3.0, "end": i * 3.0 + 2.5, "text": fr[i % len(fr)]} for i in range(1300)]
+          json.dump(cues, open("episodio.json", "w", encoding="utf-8"), ensure_ascii=False)
+          PY
+
+      - name: Analizar
+        run: python analizar_episodio.py episodio.json analisis.json | tee resultado.json
+
+      - name: Resumen de tiempos
+        run: |
+          fin=$(date +%s)
+          total=$(( fin - ${{ steps.inicio.outputs.t }} ))
+          {
+            echo "### Tiempos del análisis"
+            echo ""
+            echo "- Desde que arranca la máquina hasta el final: **${total} s**"
+            echo "- Detalle del análisis: \`$(cat resultado.json)\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "TOTAL_SEGUNDOS=$total"
