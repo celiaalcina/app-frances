@@ -1,6 +1,6 @@
 # Traductor de frases (OPUS-MT fr-es, versión refs/pr/3)
 
-- 21 frases en 0.7 s
+- 21 frases en 0.3 s
 - Coincide con la referencia en 21 de 21
 - Tamaño del paquete: 64 MB
 
@@ -15,7 +15,7 @@
 | Elle venait de lui dire qu'elle l'aimait. | Le acababa de decir que lo amaba. |
 | J'ai besoin de temps pour réfléchir. | Necesito tiempo para pensar. |
 | Il y a eu un vrai coup de foudre entre nous. | Ha habido un gran relámpago entre nosotros. |
-| Ça va m'énerver si tu continues. | Me va a enfadar si sigues. |
+| Ça va m'énerver si tu continues. | Me va a molestar si sigues. |
 | Franchement, j'en ai marre de ces histoires. | Francamente, estoy harto de esas historias. |
 | Nous aurions dû parler plus tôt. | Debimos haber hablado antes. |
 | Je ne savais pas qu'il était déjà fiancé. | No sabía que ya estaba comprometido. |
