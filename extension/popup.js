@@ -12,6 +12,7 @@ async function pintar() {
   if (e.episodio) $('episodio').textContent = e.titulo ? `${e.titulo} (${e.episodio})` : e.episodio;
   $('subida').textContent = e.subida || '—';
   $('directo').textContent = e.directo || '—';
+  $('mando').textContent = e.mando || '—';
   $('aviso').textContent = e.aviso || '';
 }
 

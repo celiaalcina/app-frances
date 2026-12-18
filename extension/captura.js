@@ -183,4 +183,40 @@
     }
   }
   setInterval(vigilar, 250);
+
+  // ---------------------------------------------------------------------------
+  // Órdenes del móvil: pausar / reanudar
+  // ---------------------------------------------------------------------------
+  function reproductorNetflix() {
+    try {
+      const vp = window.netflix?.appContext?.state?.playerApp?.getAPI?.()?.videoPlayer;
+      const ids = vp?.getAllPlayerSessionIds?.() || [];
+      const id = ids.find((x) => String(x).startsWith('watch')) || ids[0];
+      return id ? vp.getVideoPlayerBySessionId(id) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  window.addEventListener('message', (ev) => {
+    if (ev.source !== window || ev.origin !== location.origin) return;
+    const d = ev.data;
+    if (!d || d.__appFrancesOrden !== 1 || (d.accion !== 'pausa' && d.accion !== 'play')) return;
+    if (d.ep && d.ep !== episodioActual()) return; // la orden era para otro episodio
+    // Primero el reproductor de Netflix (es lo que usan sus propios botones);
+    // si no está disponible, directamente el vídeo.
+    const p = reproductorNetflix();
+    try {
+      if (p && typeof p.pause === 'function' && typeof p.play === 'function') {
+        d.accion === 'pausa' ? p.pause() : p.play();
+      } else {
+        const v = document.querySelector('video');
+        if (v) d.accion === 'pausa' ? v.pause() : v.play();
+      }
+    } catch (e) {
+      const v = document.querySelector('video');
+      if (v) d.accion === 'pausa' ? v.pause() : v.play().catch(() => {});
+    }
+    ultimo = null; // avisar enseguida del nuevo estado
+  });
 })();

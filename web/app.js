@@ -6,6 +6,7 @@ const SUPABASE_URL = 'https://rfwlzcxdzvhwhfygaakr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_9asAn6qUKxJg0JiHrt9H-Q_WZJN2Cjz'; // clave pública
 const LATENCIA = 0.15;        // s que tarda de media un aviso del ordenador en llegar
 const FRASES_VISIBLES = 30;   // frases anteriores que se pueden volver a tocar
+const FRASES_FUTURAS = 8;     // frases siguientes que se ven por debajo
 
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true },
@@ -28,6 +29,8 @@ let seleccion = null;   // {fi, ti, e}
 let seguirDirecto = true;
 let dibujado = '';      // clave de lo último dibujado, para no redibujar sin cambios
 let ajuste = parseFloat(localStorage.getItem('ajuste') || '0') || 0;
+let canalListo = false;
+let ordenPendiente = null; // {accion, enviada} mientras se espera que el ordenador obedezca
 
 // ---------------------------------------------------------------------------
 // Sesión
@@ -54,7 +57,7 @@ sb.auth.onAuthStateChange((evento, session) => {
       conectar(session.user.id);
     }
   } else {
-    if (canal) { sb.removeChannel(canal); canal = null; }
+    if (canal) { sb.removeChannel(canal); canal = null; canalListo = false; }
     mostrar('login');
   }
 });
@@ -67,6 +70,7 @@ function conectar(uid) {
   canal = sb.channel(`tv:${uid}`, { config: { private: true } })
     .on('broadcast', { event: 'tiempo' }, ({ payload }) => recibirTiempo(payload))
     .subscribe((estado) => {
+      canalListo = estado === 'SUBSCRIBED';
       if (estado === 'CHANNEL_ERROR' || estado === 'TIMED_OUT') pintarEstado(`Sin conexión en directo (${estado}). Reintentando…`, 'aviso');
     });
 }
@@ -74,13 +78,19 @@ function conectar(uid) {
 function recibirTiempo(p) {
   if (!p || !p.ep) return;
   reloj = { ep: String(p.ep), t: Number(p.t) || 0, playing: !!p.playing, rate: Number(p.rate) || 1, recibido: performance.now() };
+  if (ordenPendiente && reloj.playing === (ordenPendiente.accion === 'play')) ordenPendiente = null; // obedecida
   if (!episodio || episodio.id !== reloj.ep) cargarEpisodio(reloj.ep);
 }
 
-function tiempoActual() {
+function tiempoBase() {
   if (!reloj) return null;
   const avance = reloj.playing ? ((performance.now() - reloj.recibido) / 1000) * reloj.rate + LATENCIA : 0;
-  return reloj.t + avance + ajuste;
+  return reloj.t + avance;
+}
+
+function tiempoActual() {
+  const t = tiempoBase();
+  return t === null ? null : t + ajuste;
 }
 
 // ---------------------------------------------------------------------------
@@ -143,6 +153,9 @@ function pintarEstado(texto, clase = '') {
 function pintarCabecera() {
   $('titulo').textContent = episodio?.titulo || (reloj ? `Episodio ${reloj.ep}` : 'Esperando a Netflix…');
   if (!reloj) return pintarEstado('Abre un episodio en Netflix en el ordenador');
+  if (ordenPendiente && performance.now() - ordenPendiente.enviada > 4000) {
+    return pintarEstado('El ordenador no ha respondido al mando. ¿Sigue abierta la pestaña de Netflix?', 'aviso');
+  }
   const silencio = performance.now() - reloj.recibido;
   if (silencio > (reloj.playing ? 12000 : 40000)) return pintarEstado('Sin señal del ordenador', 'aviso');
   if (!episodio || episodio.cargando) return pintarEstado('Cargando episodio…');
@@ -182,6 +195,7 @@ function dibujarFrase(frase, fi) {
 
 function dibujar() {
   pintarCabecera();
+  pintarMando();
   const t = tiempoActual();
   const fr = episodio?.frases || [];
   const i = t === null ? -1 : indiceFrase(t);
@@ -194,41 +208,77 @@ function dibujar() {
   const cont = $('frases');
   cont.replaceChildren();
   const desde = Math.max(0, i - FRASES_VISIBLES);
-  for (let k = desde; k <= i; k++) {
+  const hasta = Math.min(fr.length - 1, i + FRASES_FUTURAS);
+  let ancla = null;
+  for (let k = desde; k <= hasta; k++) {
     const div = dibujarFrase(fr[k], k);
-    if (k === i) div.classList.add(enPantalla ? 'actual' : 'pasada-reciente');
-    else if (k >= i - 2) div.classList.add('pasada-reciente');
+    if (k === i) {
+      div.classList.add(enPantalla ? 'actual' : 'pasada-reciente');
+      ancla = div;
+    } else if (k > i) {
+      div.classList.add('futura');
+      if (!ancla && k === 0) ancla = div; // antes de la primera frase
+    } else if (k >= i - 2) div.classList.add('pasada-reciente');
     cont.append(div);
+    if (pausa && k === i) {
+      const p = document.createElement('div');
+      p.className = 'pausa';
+      p.textContent = '⏸ En pausa';
+      cont.append(p);
+    }
   }
-  if (pausa) {
-    const p = document.createElement('div');
-    p.className = 'pausa';
-    p.textContent = '⏸ En pausa';
-    cont.append(p);
-  }
-  if (seguirDirecto && !seleccion) bajarAlFinal();
+  anclaActual = ancla;
+  if (seguirDirecto && !seleccion) centrar(ancla);
 }
 
-let scrollPropio = false;
-function bajarAlFinal() {
-  scrollPropio = true;
+// Coloca una frase en el centro de la parte visible (por encima de la ficha si está abierta)
+let anclaActual = null;
+let objetivoScroll = 0;
+function centrar(el, alturaVisible) {
+  if (!el) return;
   const cont = $('frases');
-  cont.scrollTop = cont.scrollHeight;
-  requestAnimationFrame(() => { scrollPropio = false; });
+  const visible = alturaVisible || cont.clientHeight;
+  objetivoScroll = Math.max(0, el.offsetTop - visible / 2 + el.offsetHeight / 2);
+  cont.scrollTop = objetivoScroll;
 }
 
+// Si la usuaria desplaza las frases con el dedo, se deja de seguir el directo
+// hasta que pulse «Volver al directo».
+let ultimoToque = 0;
+['touchstart', 'touchmove', 'wheel'].forEach((ev) =>
+  $('frases').addEventListener(ev, () => { ultimoToque = performance.now(); }, { passive: true }));
 $('frases').addEventListener('scroll', () => {
-  if (scrollPropio) return;
-  const cont = $('frases');
-  const alFinal = cont.scrollHeight - cont.scrollTop - cont.clientHeight < 60;
-  seguirDirecto = alFinal;
-  $('btn-directo').classList.toggle('oculto', alFinal);
+  if (performance.now() - ultimoToque > 1200 || seleccion) return; // desplazamiento hecho por la app
+  const lejos = Math.abs($('frases').scrollTop - objetivoScroll) > 80;
+  seguirDirecto = !lejos;
+  $('btn-directo').classList.toggle('oculto', !lejos);
 });
 
 $('btn-directo').addEventListener('click', () => {
   seguirDirecto = true;
   $('btn-directo').classList.add('oculto');
-  bajarAlFinal();
+  centrar(anclaActual);
+});
+
+// ---------------------------------------------------------------------------
+// Mando: pausar / reanudar la serie en el ordenador
+// ---------------------------------------------------------------------------
+function pintarMando() {
+  const b = $('btn-mando');
+  const reciente = reloj && performance.now() - reloj.recibido < (reloj.playing ? 12000 : 40000);
+  b.disabled = !(canalListo && reciente);
+  b.textContent = reloj && reloj.playing ? '⏸' : '▶';
+  b.setAttribute('aria-label', reloj && reloj.playing ? 'Pausar la serie' : 'Reanudar la serie');
+}
+
+$('btn-mando').addEventListener('click', () => {
+  if (!canal || !reloj) return;
+  const accion = reloj.playing ? 'pausa' : 'play';
+  canal.send({ type: 'broadcast', event: 'control', payload: { accion, ep: reloj.ep } });
+  ordenPendiente = { accion, enviada: performance.now() };
+  // Respuesta inmediata en pantalla; el ordenador lo confirma en menos de un segundo
+  reloj = { ...reloj, t: tiempoBase(), playing: accion === 'play', recibido: performance.now() };
+  dibujado = '';
 });
 
 // ---------------------------------------------------------------------------
@@ -267,6 +317,7 @@ function abrirFicha(fi, ti) {
   $('ficha-tr').textContent = d.tr ? d.tr + (d.o === 'definición' ? ' (definición)' : '') : 'Sin traducción en el diccionario';
   const dl = $('ficha-datos');
   dl.replaceChildren();
+  if (d.fc) dato(dl, 'Forma conjugada', d.per ? `${d.fc} (${d.per})` : d.fc);
   if (d.b && d.b.toLowerCase() !== d.t.toLowerCase()) dato(dl, 'Forma base', d.b);
   dato(dl, 'Tipo', NOMBRES_TIPO[d.p] || d.p);
   dato(dl, 'Tiempo verbal', d.tv);
@@ -275,22 +326,15 @@ function abrirFicha(fi, ti) {
   $('ajustes').classList.add('oculto');
   // Que la frase tocada quede a la vista, encima de la ficha
   requestAnimationFrame(() => {
-    const cont = $('frases');
-    cont.style.paddingBottom = `${$('ficha').offsetHeight + 16}px`;
     dibujar();
-    const elegida = cont.querySelector('.palabra.elegida');
-    if (elegida) {
-      scrollPropio = true;
-      elegida.closest('.frase').scrollIntoView({ block: 'end' });
-      requestAnimationFrame(() => { scrollPropio = false; });
-    }
+    const elegida = $('frases').querySelector('.palabra.elegida');
+    if (elegida) centrar(elegida.closest('.frase'), $('frases').clientHeight - $('ficha').offsetHeight);
   });
 }
 
 function cerrarFicha() {
   seleccion = null;
   dibujado = '';
-  $('frases').style.paddingBottom = '';
   $('velo').classList.add('oculto');
   $('ficha').classList.add('oculto');
   $('ajustes').classList.add('oculto');

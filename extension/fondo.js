@@ -2,6 +2,9 @@
 //  - Inicio de sesión de la usuaria (guarda solo los tokens de sesión, nunca la contraseña).
 //  - Sube los subtítulos de cada episodio nuevo (eso dispara el análisis en GitHub).
 //  - Envía por el canal privado «tv:<id>» el segundo de reproducción, para el móvil.
+//  - Escucha en ese canal las órdenes del móvil (pausar / reanudar) y las pasa a Netflix.
+
+import { RealtimeClient } from './vendor/realtime.js'; // librería oficial de Supabase (tiempo real)
 
 const SUPABASE_URL = 'https://rfwlzcxdzvhwhfygaakr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_9asAn6qUKxJg0JiHrt9H-Q_WZJN2Cjz'; // clave pública
@@ -33,6 +36,7 @@ async function pedirToken(grant, cuerpo) {
     email: datos.user?.email,
   };
   await chrome.storage.local.set({ sesion });
+  if (tiempoReal) tiempoReal.setAuth(sesion.access_token);
   return sesion;
 }
 
@@ -139,17 +143,59 @@ async function enviarTiempo(m) {
 }
 
 // ---------------------------------------------------------------------------
+// Órdenes del móvil (pausar / reanudar)
+// ---------------------------------------------------------------------------
+let tiempoReal = null;   // conexión en directo con Supabase
+let canalOrdenes = null;
+let canalDe = null;      // usuaria del canal abierto
+
+async function escucharOrdenes() {
+  const sesion = await tokenValido();
+  if (!sesion) return cerrarOrdenes();
+  if (canalOrdenes && canalDe === sesion.user_id) return;
+  cerrarOrdenes();
+  tiempoReal = new RealtimeClient(`${SUPABASE_URL}/realtime/v1`, { params: { apikey: SUPABASE_KEY } });
+  tiempoReal.setAuth(sesion.access_token);
+  canalDe = sesion.user_id;
+  canalOrdenes = tiempoReal.channel(`tv:${sesion.user_id}`, { config: { private: true } })
+    .on('broadcast', { event: 'control' }, ({ payload }) => obedecer(payload))
+    .subscribe((estado) => anotar({ mando: estado === 'SUBSCRIBED' ? 'Escuchando al móvil' : `Mando: ${estado}` }));
+}
+
+function cerrarOrdenes() {
+  try { if (canalOrdenes) tiempoReal.removeChannel(canalOrdenes); } catch (e) { /* nada */ }
+  try { if (tiempoReal) tiempoReal.disconnect(); } catch (e) { /* nada */ }
+  tiempoReal = canalOrdenes = canalDe = null;
+}
+
+async function obedecer(orden) {
+  if (!orden || !['pausa', 'play'].includes(orden.accion)) return;
+  const { pestana } = await chrome.storage.session.get('pestana');
+  if (!pestana) return;
+  try {
+    await chrome.tabs.sendMessage(pestana, { tipo: 'control', accion: orden.accion, ep: orden.ep });
+    await anotar({ mando: `Orden del móvil: ${orden.accion === 'pausa' ? 'pausar' : 'reanudar'}` });
+  } catch (e) {
+    await anotar({ mando: 'La pestaña de Netflix no responde: pulsa F5 en ella' });
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Mensajes de la página (puente.js) y del menú (popup.js)
 // ---------------------------------------------------------------------------
 chrome.runtime.onMessage.addListener((m, sender, responder) => {
   (async () => {
     switch (m?.tipo) {
       case 'subtitulos': return subirEpisodio(m);
-      case 'tiempo': return enviarTiempo(m);
+      case 'tiempo':
+        if (sender.tab?.id) await chrome.storage.session.set({ pestana: sender.tab.id }); // a quién mandar las órdenes
+        escucharOrdenes();
+        return enviarTiempo(m);
       case 'login': {
         try {
           const s = await pedirToken('password', { email: m.email, password: m.password });
           await anotar({ aviso: null });
+          escucharOrdenes();
           return { ok: true, email: s.email };
         } catch (e) {
           return { ok: false, error: e.message };
@@ -157,6 +203,7 @@ chrome.runtime.onMessage.addListener((m, sender, responder) => {
       }
       case 'logout':
         await chrome.storage.local.remove('sesion');
+        cerrarOrdenes();
         return { ok: true };
       case 'estado': {
         const { sesion } = await chrome.storage.local.get('sesion');

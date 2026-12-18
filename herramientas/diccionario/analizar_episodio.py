@@ -55,6 +55,11 @@ def analizar_frase(an, doc):
             tv = an.tiempo_verbal(tok)
             if tv and tv[1]:
                 d["tv"] = tv[1]
+                conj = an.conjugacion(tok)
+                if conj:
+                    d["fc"] = conj[0]          # forma conjugada completa (suis venue)
+                    if conj[1]:
+                        d["per"] = conj[1]     # persona (je)
             tr, origen = an.traducir(tok)
             if tr:
                 d["tr"], d["o"] = tr, origen

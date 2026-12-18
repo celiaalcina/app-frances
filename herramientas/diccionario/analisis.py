@@ -202,6 +202,67 @@ class Analizador:
                 return r
         return self.lema(tok), NOMBRE_SIMPLE.get(mt) if mt else None
 
+    # --- forma conjugada y persona (para las flashcards de verbos) ------------------
+    def conjugacion(self, tok):
+        """(forma conjugada completa, persona) de un verbo: («suis venue», «je»), («vais revoir», «je»).
+        None si la palabra no es una forma conjugada (infinitivo o participio sueltos)."""
+        tv = self.tiempo_verbal(tok)
+        if not tv or not tv[1]:
+            return None
+        # El verbo principal del grupo y la forma que lleva la persona
+        principal = tok
+        # Solo se sube al verbo principal si es un participio (suis → venue);
+        # en «sois honnête» la cabeza es un adjetivo y el verbo es «sois».
+        if tok.dep_ in ("aux:tense", "aux:pass", "cop") and tok.head.i != tok.i \
+                and self.tipo(tok.head) == "verb" and "Part" in tok.head.morph.get("VerbForm"):
+            principal = tok.head
+        if "Inf" in tok.morph.get("VerbForm") and tok.head.i != tok.i and tok.head.lemma_ in ("aller", "venir"):
+            principal = tok.head
+        auxs = sorted([c for c in principal.children
+                       if c.dep_ in ("aux:tense", "aux:pass", "cop") and c.lemma_ in ("avoir", "être")],
+                      key=lambda c: c.i)
+        conjugado = auxs[0] if auxs else principal
+        if "Inf" in conjugado.morph.get("VerbForm") or "Part" in conjugado.morph.get("VerbForm"):
+            if not auxs:
+                return None  # infinitivo o participio suelto: no hay persona
+        grupo = auxs + [principal]
+        if principal.lemma_ not in ("être", "avoir") and self.reflexivo(principal):
+            # pronominal: «s'est rencontrés», «me suis levée»
+            grupo += [c for c in principal.children if norm(c.text) in PRONOMBRES_REFLEXIVOS and c.dep_ != "nsubj"][:1]
+        # Perífrasis: «vais revoir», «venait de dire»
+        infs = [c for c in principal.children if c.dep_ in ("xcomp", "ccomp") and "Inf" in c.morph.get("VerbForm")]
+        if principal.lemma_ in ("aller", "venir") and infs and "perífrasis" not in tv[1] \
+                and ("proche" in tv[1] or "récent" in tv[1]):
+            inf = infs[0]
+            prep = [g for g in inf.children if norm(g.text) in ("de", "d'")]
+            grupo = [principal] + prep + [inf]
+        forma = " ".join(t.text for t in sorted(grupo, key=lambda t: t.i)).replace("' ", "'")
+        return forma, self.persona(conjugado, principal)
+
+    def persona(self, conjugado, principal):
+        sujeto = next((c for c in principal.children if c.dep_ in ("nsubj", "nsubj:pass", "expl:subj")), None)
+        if sujeto is None and conjugado is not principal:
+            sujeto = next((c for c in conjugado.children if c.dep_.startswith("nsubj")), None)
+        if sujeto is not None:
+            t = norm(sujeto.text)
+            if t in ("je", "j'"):
+                return "je"
+            if t in ("tu", "il", "elle", "on", "nous", "vous", "ils", "elles"):
+                return t
+            if t in ("c'", "ce", "ça", "cela"):
+                return "il/elle"
+        # Sin pronombre sujeto: por la tabla de conjugación (o por spaCy)
+        modo = self.modo_tiempo(conjugado, conjugado.lemma_ if conjugado is not principal else None)
+        candidatos = [c for c in self.lex.get(norm(conjugado.text), []) if modo and (c[1], c[2]) == modo and c[3]]
+        personas = sorted({c[3] for c in candidatos}, key=["1s", "2s", "3s", "1p", "2p", "3p"].index)
+        nombres = {"1s": "je", "2s": "tu", "3s": "il/elle", "1p": "nous", "2p": "vous", "3p": "ils/elles"}
+        if personas:
+            return "/".join(nombres[p] for p in personas)
+        per, num = (conjugado.morph.get("Person") or [None])[0], (conjugado.morph.get("Number") or [None])[0]
+        if per and num:
+            return nombres.get(f"{per}{'s' if num == 'Sing' else 'p'}")
+        return None
+
     # --- tipo de palabra ------------------------------------------------------------
     def tipo(self, tok):
         texto = norm(tok.text)

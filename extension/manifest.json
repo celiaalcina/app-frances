@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "App francés",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Envía los subtítulos en francés de Netflix y el segundo de reproducción a tu app del móvil.",
   "permissions": ["storage"],
   "host_permissions": ["https://rfwlzcxdzvhwhfygaakr.supabase.co/*"],

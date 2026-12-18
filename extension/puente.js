@@ -3,6 +3,13 @@
 (() => {
   'use strict';
   const TIPOS = new Set(['subtitulos', 'tiempo']);
+  // Órdenes de la extensión (del móvil) → reproductor de Netflix (captura.js)
+  chrome.runtime.onMessage.addListener((m) => {
+    if (m && m.tipo === 'control' && (m.accion === 'pausa' || m.accion === 'play')) {
+      window.postMessage({ __appFrancesOrden: 1, accion: m.accion, ep: m.ep }, location.origin);
+    }
+  });
+
   window.addEventListener('message', (ev) => {
     if (ev.source !== window || ev.origin !== location.origin) return;
     const d = ev.data;
