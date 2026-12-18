@@ -1,2 +1,2 @@
--rw-r--r-- 1 runner runner 8214635 Dec 18 12:16 conjugaciones.json.gz
--rw-r--r-- 1 runner runner  861564 Dec 18 12:16 diccionario.json.gz
+-rw-r--r-- 1 runner runner 8214635 Dec 18 13:10 conjugaciones.json.gz
+-rw-r--r-- 1 runner runner  861564 Dec 18 13:10 diccionario.json.gz
