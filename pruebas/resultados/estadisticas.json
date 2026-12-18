@@ -3,9 +3,88 @@
   "fr_entradas": 56466,
   "es_lineas": 1016609,
   "es_entradas": 8682,
-  "verbos_conjugados": 35511,
-  "palabras": 57861,
-  "expresiones": 15461,
+  "verbos_conjugados": 31790,
+  "opus_palabras_fr": 196445,
+  "traducciones_reordenadas": 1823,
+  "muestra_diccionario": {
+    "sûr": {
+      "adj": {
+        "tr": [
+          "seguro",
+          "sano y salvo",
+          "firme",
+          "sin peligro",
+          "de confianza",
+          "fidedigno",
+          "digno de confianza",
+          "cierto"
+        ]
+      }
+    },
+    "aimer": {
+      "verb": {
+        "tr": [
+          "amar",
+          "gustar",
+          "apreciar",
+          "querer",
+          "estimar"
+        ],
+        "def": [
+          "Amar, querer."
+        ]
+      }
+    },
+    "réfléchir": {
+      "verb": {
+        "tr": [
+          "pensar",
+          "reflexionar",
+          "reflejar",
+          "meditar"
+        ]
+      }
+    },
+    "s'engager": null,
+    "truc": {
+      "noun": {
+        "tr": [
+          "cosa",
+          "artilugio",
+          "cosilla",
+          "chisme"
+        ]
+      }
+    },
+    "revoir": {
+      "verb": {
+        "tr": [
+          "revisar"
+        ]
+      }
+    },
+    "entre": {
+      "prep": {
+        "tr": [
+          "entre"
+        ],
+        "def": [
+          "Entre."
+        ]
+      },
+      "verb": {
+        "def": [
+          "Primera persona del singular (je) del presente de indicativo de entrer.",
+          "Tercera persona del singular (il, elle, on) del presente de indicativo de entrer.",
+          "Primera persona del singular (je) del presente de subjuntivo de entrer.",
+          "Tercera persona del singular (il, elle, on) del presente de subjuntivo de entrer.",
+          "Segunda persona del singular (tu) del imperativo de entrer."
+        ]
+      }
+    }
+  },
+  "palabras": 57808,
+  "expresiones": 15420,
   "formas_conjugadas": 1130096,
   "muestra_conjugaciones": {
     "avais": [
@@ -20,83 +99,11 @@
         "indicative",
         "imperfect",
         "2s"
-      ],
-      [
-        "s’avoir",
-        "indicative",
-        "imperfect",
-        "1s"
-      ],
-      [
-        "s’avoir",
-        "indicative",
-        "imperfect",
-        "2s"
-      ],
-      [
-        "avoir le boyau de la rigolade",
-        "indicative",
-        "imperfect",
-        "1s"
-      ],
-      [
-        "avoir le boyau de la rigolade",
-        "indicative",
-        "imperfect",
-        "2s"
-      ],
-      [
-        "avoir un coup dans le nez",
-        "indicative",
-        "imperfect",
-        "1s"
-      ],
-      [
-        "avoir un coup dans le nez",
-        "indicative",
-        "imperfect",
-        "2s"
-      ],
-      [
-        "avoir l’air capable",
-        "indicative",
-        "imperfect",
-        "1s"
-      ],
-      [
-        "avoir l’air capable",
-        "indicative",
-        "imperfect",
-        "2s"
       ]
     ],
     "aurions": [
       [
         "avoir",
-        "conditional",
-        "present",
-        "1p"
-      ],
-      [
-        "s’avoir",
-        "conditional",
-        "present",
-        "1p"
-      ],
-      [
-        "avoir le boyau de la rigolade",
-        "conditional",
-        "present",
-        "1p"
-      ],
-      [
-        "avoir un coup dans le nez",
-        "conditional",
-        "present",
-        "1p"
-      ],
-      [
-        "avoir l’air capable",
         "conditional",
         "present",
         "1p"
@@ -152,42 +159,6 @@
         "imperative",
         "present",
         ""
-      ],
-      [
-        "être trop",
-        "subjunctive",
-        "present",
-        "1s"
-      ],
-      [
-        "être trop",
-        "subjunctive",
-        "present",
-        "2s"
-      ],
-      [
-        "être trop",
-        "imperative",
-        "present",
-        ""
-      ],
-      [
-        "être capable de tout",
-        "subjunctive",
-        "present",
-        "1s"
-      ],
-      [
-        "être capable de tout",
-        "subjunctive",
-        "present",
-        "2s"
-      ],
-      [
-        "être capable de tout",
-        "imperative",
-        "present",
-        ""
       ]
     ],
     "parle": [
@@ -220,47 +191,11 @@
         "imperative",
         "present",
         ""
-      ],
-      [
-        "se parler",
-        "indicative",
-        "present",
-        "1s"
-      ],
-      [
-        "se parler",
-        "indicative",
-        "present",
-        "3s"
-      ],
-      [
-        "se parler",
-        "subjunctive",
-        "present",
-        "1s"
-      ],
-      [
-        "se parler",
-        "subjunctive",
-        "present",
-        "3s"
-      ],
-      [
-        "se parler",
-        "imperative",
-        "present",
-        ""
       ]
     ],
     "fit": [
       [
         "faire",
-        "indicative",
-        "past",
-        "3s"
-      ],
-      [
-        "se faire",
         "indicative",
         "past",
         "3s"
@@ -294,36 +229,6 @@
       ],
       [
         "marrer",
-        "imperative",
-        "present",
-        ""
-      ],
-      [
-        "se marrer",
-        "indicative",
-        "present",
-        "1s"
-      ],
-      [
-        "se marrer",
-        "indicative",
-        "present",
-        "3s"
-      ],
-      [
-        "se marrer",
-        "subjunctive",
-        "present",
-        "1s"
-      ],
-      [
-        "se marrer",
-        "subjunctive",
-        "present",
-        "3s"
-      ],
-      [
-        "se marrer",
         "imperative",
         "present",
         ""
