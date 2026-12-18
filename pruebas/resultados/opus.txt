@@ -1,19 +1,93 @@
 === preprocessing=dic version=v2018
-/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=dic&version=v2018
+{"corpora":[{"alignment_pairs":38856511,"corpus":"OpenSubtitles","documents":49324,"id":283972,"latest":"False","preprocessing":"dic","size":5260,"source":"es","source_tokens":294871689,"target":"fr","target_tokens":300321865,"url":"https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2018/dic/es-fr.dic.gz","version":"v2018"}]}
 === preprocessing=dic version=v2024
-/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=dic&version=v2024
+{"corpora":[]}
 === preprocessing=dic version=latest
-/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=dic&version=latest
+{"corpora":[]}
 === preprocessing=alg version=v2018
-/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=alg&version=v2018
+{"corpora":[]}
 === preprocessing=alg version=v2024
-/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=alg&version=v2024
+{"corpora":[]}
 === preprocessing=alg version=latest
-/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=alg&version=latest
+{"corpora":[]}
 === preprocessing=moses version=v2018
-/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=moses&version=v2018
+{"corpora":[{"alignment_pairs":36142601,"corpus":"OpenSubtitles","documents":"","id":289483,"latest":"False","preprocessing":"moses","size":1138844,"source":"es","source_tokens":223834269,"target":"fr","target_tokens":234348759,"url":"https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2018/moses/es-fr.txt.zip","version":"v2018"}]}
 === preprocessing=moses version=v2024
-/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=moses&version=v2024
+{"corpora":[{"alignment_pairs":63022761,"corpus":"OpenSubtitles","documents":"","id":675118,"latest":"True","preprocessing":"moses","size":1634339,"source":"es","source_tokens":385396999,"target":"fr","target_tokens":406098487,"url":"https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2024/moses/es-fr.txt.zip","version":"v2024"}]}
 === preprocessing=moses version=latest
-/opusapi?corpus=OpenSubtitles&source=es&target=fr&preprocessing=moses&version=latest
-=== URL dic elegida: 
+{"corpora":[{"alignment_pairs":63022761,"corpus":"OpenSubtitles","documents":"","id":675118,"latest":"True","preprocessing":"moses","size":1634339,"source":"es","source_tokens":385396999,"target":"fr","target_tokens":406098487,"url":"https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2024/moses/es-fr.txt.zip","version":"v2024"}]}
+=== probar https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2018/dic/es-fr.dic.gz -> 200
+=== URL dic elegida: https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2018/dic/es-fr.dic.gz
+-rw-r--r-- 1 runner runner 5386248 Dec 18 12:05 dic.gz
+=== primeras líneas
+2	0.0833333333333333	A Aqaba	Aqaba	0.0434783	0.0211777
+
+2	0.166666666666667	A BONNIE	BONNIE	0.0909091	0.00264221
+
+2	0.4	A BRAD	BRAD	0.25	0.00203247
+
+2	0.210526315789474	A BRADLEY	BRADLEY	0.117647	0.00279464
+
+2	0.105263157894737	A Chorus	Chorus	0.0666667	0.0014889
+
+3	0.117647058823529	A Dalby	Dalby	0.0625	0.00297941
+
+2	0.333333333333333	A EMMETT	EMMETT	0.222222	0.0826446
+
+2	0.133333333333333	A Fitchburg	Fitchburg	0.0714286	0.0030487
+
+2	0.210526315789474	A Flostre	Flostre	0.117647	0.00203247
+
+2	0.0533333333333333	A Hackus	Hackus	0.0273973	0.00289998
+
+2	0.0784313725490196	A Hungry	Hungry	0.0408163	0.00525426
+
+2	0.0769230769230769	A Jeffery	Jeffery	0.04	0.00270226
+
+2	0.266666666666667	A Kalmikóv	Kalmykov	0.166667	0.00203247
+
+2	0.125	A Keje	Keje	0.0666667	0.00231281
+
+2	0.0952380952380952	A LA DERIVA	NAUFRAGÉS	0.222222	0.000311092
+
+2	0.5	A LA SALIDA	BRETELLE	0.333333	2.32311e-07
+
+30	0.0795755968169761	A LOS	AUX	0.0570342	0.0108605
+
+2	0.0689655172413793	A Lewt	Lewt	0.0357143	0.00262081
+
+2	0.5	A MATEO	MATEO	0.4	0.0030487
+
+3	0.162162162162162	A MENOS QUE	SAUF	0.125	0.00205761
+
+=== líneas con palabras de prueba
+7256	0.0819849950284733	Seguro	sûr	0.0533828	0.0548735
+2526	0.235140795904119	amar	aimer	0.148179	0.146759
+560	0.0608133789433675	amarte	aimer	0.0328504	0.0364909
+206	0.0753336990309014	contratar a	engager	0.0434783	0.00434103
+756	0.209476309226933	contratar	engager	0.159561	0.160839
+11684	0.151959317977864	cosa	truc	0.226883	0.136317
+33921	0.474545683468334	entre	entre	0.472852	0.35086
+3265	0.0824203564396425	entre	parmi	0.407972	0.306621
+867	0.0853640525771673	gustar	aimer	0.0508594	0.0543121
+3592	0.134242735681585	pensar	réfléchir	0.338549	0.328601
+775	0.108490235878771	pensarlo	réfléchir	0.0730443	0.0899301
+310	0.0547848369709287	reflexionar	réfléchir	0.0292177	0.0273427
+35915	0.316979100473064	seguro	sûr	0.264229	0.184804
+30107	0.321141333333333	supuesto	sûr	0.221499	0.166213
+7256	0.0819849950284733	Seguro	sûr	0.0533828	0.0548735
+2526	0.235140795904119	amar	aimer	0.148179	0.146759
+560	0.0608133789433675	amarte	aimer	0.0328504	0.0364909
+206	0.0753336990309014	contratar a	engager	0.0434783	0.00434103
+756	0.209476309226933	contratar	engager	0.159561	0.160839
+11684	0.151959317977864	cosa	truc	0.226883	0.136317
+33921	0.474545683468334	entre	entre	0.472852	0.35086
+3265	0.0824203564396425	entre	parmi	0.407972	0.306621
+867	0.0853640525771673	gustar	aimer	0.0508594	0.0543121
+3592	0.134242735681585	pensar	réfléchir	0.338549	0.328601
+775	0.108490235878771	pensarlo	réfléchir	0.0730443	0.0899301
+310	0.0547848369709287	reflexionar	réfléchir	0.0292177	0.0273427
+35915	0.316979100473064	seguro	sûr	0.264229	0.184804
+30107	0.321141333333333	supuesto	sûr	0.221499	0.166213
+=== total líneas
+559412
