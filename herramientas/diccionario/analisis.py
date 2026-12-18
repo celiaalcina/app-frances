@@ -149,15 +149,18 @@ class Analizador:
 
         return sorted(opciones, key=peso)[0]
 
-    def tiempo_verbal(self, tok):
+    def tiempo_verbal(self, tok, _profundidad=0):
         """(infinitivo del verbo principal, nombre del tiempo) para un verbo o auxiliar, o None."""
-        if self.tipo(tok) != "verb":
+        if self.tipo(tok) != "verb" or _profundidad > 4:
             return None
+        # En spaCy cada acceso a tok.head crea un objeto nuevo: para saber si la cabeza
+        # es la propia palabra hay que comparar su posición (i), no el objeto.
+        cabeza_propia = tok.head.i == tok.i
         # Un auxiliar (o "être" como cópula de un participio) toma el tiempo del conjunto.
         if tok.dep_ in ("aux:tense", "aux:pass", "cop") and tok.lemma_ in ("avoir", "être"):
             cabeza = tok.head
-            if self.tipo(cabeza) == "verb" and "Part" in cabeza.morph.get("VerbForm"):
-                return self.tiempo_verbal(cabeza)
+            if not cabeza_propia and self.tipo(cabeza) == "verb" and "Part" in cabeza.morph.get("VerbForm"):
+                return self.tiempo_verbal(cabeza, _profundidad + 1)
         verbform = tok.morph.get("VerbForm")
         if "Part" in verbform and "Past" in tok.morph.get("Tense"):
             auxs = sorted(
@@ -193,8 +196,8 @@ class Analizador:
                     if mt == ("indicative", "imperfect"):
                         return c.lemma_, "passé récent en pasado (acababa de + infinitivo)"
         # El infinitivo de una perífrasis lleva el nombre de la perífrasis
-        if "Inf" in verbform and tok.head is not tok and tok.head.lemma_ in ("aller", "venir"):
-            r = self.tiempo_verbal(tok.head)
+        if "Inf" in verbform and not cabeza_propia and tok.head.lemma_ in ("aller", "venir"):
+            r = self.tiempo_verbal(tok.head, _profundidad + 1)
             if r and r[0] == tok.lemma_:
                 return r
         return self.lema(tok), NOMBRE_SIMPLE.get(mt) if mt else None

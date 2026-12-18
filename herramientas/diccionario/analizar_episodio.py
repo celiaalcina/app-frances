@@ -77,8 +77,15 @@ def main():
         cues = json.load(f)
     t1 = time.time()
     frases = []
+    fallidas = 0
     for cue, doc in zip(cues, an.nlp.pipe((preparar(c["text"]) for c in cues), batch_size=64)):
-        toks, exprs = analizar_frase(an, doc)
+        try:
+            toks, exprs = analizar_frase(an, doc)
+        except Exception:
+            # Red de seguridad: una frase problemática se queda sin análisis, el resto sigue.
+            fallidas += 1
+            toks = [{"t": t.text, "ws": t.whitespace_, "p": "sp" if t.is_space else ("punct" if t.is_punct else "x")} for t in doc]
+            exprs = []
         frases.append({"start": cue["start"], "end": cue["end"], "text": cue["text"], "tok": toks, "expr": exprs})
     t_analisis = time.time() - t1
 
@@ -87,7 +94,7 @@ def main():
     palabras = sum(1 for fr in frases for t in fr["tok"] if t["p"] not in ("sp", "punct"))
     con_tr = sum(1 for fr in frases for t in fr["tok"] if t.get("tr"))
     print(json.dumps({
-        "frases": len(frases), "palabras": palabras, "con_traduccion": con_tr,
+        "frases": len(frases), "frases_sin_analizar": fallidas, "palabras": palabras, "con_traduccion": con_tr,
         "segundos_carga": round(t_carga, 1), "segundos_analisis": round(t_analisis, 1),
         "bytes_salida": os.path.getsize(salida),
     }, ensure_ascii=False))
