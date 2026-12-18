@@ -109,7 +109,7 @@ async function vigilarAnalisis(id) {
   if (episodio?.id !== id || !data) return;
   Object.assign(episodio, { titulo: data.titulo || episodio.titulo, estado: data.estado, error: data.error });
   if (data.estado === 'listo') cargarAnalisis(id);
-  else if (data.estado !== 'error') vigilarAnalisis(id);
+  else vigilarAnalisis(id); // también tras un error: la extensión puede volver a pedir el análisis
 }
 
 async function cargarAnalisis(id) {
