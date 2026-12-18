@@ -263,4 +263,19 @@ Expresiones: **un peu** → un poco
 | la | le | determinante |  | el |
 | MMA | mma | sigla |  | — |
 
-**Cobertura:** 79 de 83 palabras con contenido tienen traducción.
+## Venir avec toi ?
+
+| Palabra | Forma base | Tipo | Tiempo verbal | Traducción |
+| --- | --- | --- | --- | --- |
+| Venir | venir | verbo | infinitif (infinitivo) de *venir* | venir |
+| avec | avec | preposición |  | con |
+| toi | toi | pronombre |  | tú |
+
+## Y aller.
+
+| Palabra | Forma base | Tipo | Tiempo verbal | Traducción |
+| --- | --- | --- | --- | --- |
+| Y | y | pronombre |  | allí |
+| aller | aller | verbo | infinitif (infinitivo) de *aller* | ir |
+
+**Cobertura:** 81 de 85 palabras con contenido tienen traducción.
