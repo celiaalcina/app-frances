@@ -1,0 +1,42 @@
+name: Mantener Supabase despierto
+
+# El plan gratuito de Supabase pausa el proyecto tras una semana sin actividad.
+# Una consulta mínima cada día lo evita. Además, el día 1 de cada mes deja una marca
+# en el repositorio, porque GitHub desactiva las tareas programadas de los repositorios
+# que pasan 60 días sin cambios.
+on:
+  schedule:
+    - cron: "17 5 * * *"   # todos los días a las 5:17 UTC (6:17 en España en invierno)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  latido:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consulta mínima a Supabase
+        env:
+          CLAVE: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' -m 30 \
+            "https://rfwlzcxdzvhwhfygaakr.supabase.co/rest/v1/episodios?select=id&limit=1" \
+            -H "apikey: $CLAVE")
+          echo "Supabase respondió $codigo"
+          test "$codigo" = "200"
+
+      - uses: actions/checkout@v4
+
+      - name: Marca mensual en el repositorio (el día 1, o al lanzarlo a mano)
+        run: |
+          [ "$(date -u +%d)" = "01" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ] || exit 0
+          mkdir -p pruebas
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > pruebas/latido.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pruebas/latido.txt
+          git commit -m "Latido mensual (mantiene activas las tareas programadas)" || exit 0
+          git pull --rebase
+          git push
