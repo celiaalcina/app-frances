@@ -19,15 +19,21 @@ jobs:
       - name: Consultar la API de OPUS y mirar los archivos
         run: |
           mkdir -p pruebas/resultados
-          out=pruebas/resultados/opus.txt
+          out=pruebas/resultados/opus.txt; : > $out
           for pre in dic alg moses; do
             for v in v2018 v2024 latest; do
               echo "=== preprocessing=$pre version=$v" >> $out
-              curl -sS -m 60 "https://opus.nlpl.eu/opusapi/?corpus=OpenSubtitles&source=es&target=fr&preprocessing=$pre&version=$v" >> $out || echo "fallo" >> $out
+              curl -sSL -m 60 "https://opus.nlpl.eu/opusapi/?corpus=OpenSubtitles&source=es&target=fr&preprocessing=$pre&version=$v" >> $out || echo "fallo" >> $out
               echo >> $out
             done
           done
           url=$(grep -o 'https://[^"]*dic[^"]*es-fr[^"]*\.gz' $out | head -1)
+          for cand in "$url" https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2018/dic/es-fr.dic.gz https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2018/dic/fr-es.dic.gz; do
+            [ -z "$cand" ] && continue
+            code=$(curl -s -o /dev/null -w '%{http_code}' -I -L "$cand")
+            echo "=== probar $cand -> $code" >> $out
+            if [ "$code" = "200" ]; then url=$cand; break; fi
+          done
           echo "=== URL dic elegida: $url" >> $out
           if [ -n "$url" ]; then
             curl -sS -m 600 -L "$url" -o dic.gz
