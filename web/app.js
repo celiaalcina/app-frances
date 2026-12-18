@@ -1,16 +1,10 @@
 // Web del móvil: subtítulos en directo de lo que se ve en Netflix en el ordenador,
 // y ficha de cada palabra (traducción, forma base, tiempo verbal, expresión).
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
-
-const SUPABASE_URL = 'https://rfwlzcxdzvhwhfygaakr.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_9asAn6qUKxJg0JiHrt9H-Q_WZJN2Cjz'; // clave pública
+import { sb } from './cliente.js';
+import { abrirTarjetas, botonAnadir, cargarTarjetas, tarjetaDeExpresion, tarjetaDePalabra } from './tarjetas.js';
 const LATENCIA = 0.15;        // s que tarda de media un aviso del ordenador en llegar
 const FRASES_VISIBLES = 30;   // frases anteriores que se pueden volver a tocar
 const FRASES_FUTURAS = 8;     // frases siguientes que se ven por debajo
-
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true },
-});
 
 const $ = (id) => document.getElementById(id);
 const NOMBRES_TIPO = {
@@ -38,7 +32,15 @@ let ordenPendiente = null; // {accion, enviada} mientras se espera que el ordena
 function mostrar(pantalla) {
   $('pantalla-login').classList.toggle('oculto', pantalla !== 'login');
   $('pantalla-directo').classList.toggle('oculto', pantalla !== 'directo');
+  $('pantalla-tarjetas').classList.toggle('oculto', pantalla !== 'tarjetas');
+  if (pantalla === 'directo') dibujado = ''; // redibujar al volver
 }
+
+$('btn-tarjetas').addEventListener('click', () => {
+  cerrarFicha();
+  mostrar('tarjetas');
+  abrirTarjetas(() => mostrar('directo'));
+});
 
 $('form-login').addEventListener('submit', async (ev) => {
   ev.preventDefault();
@@ -55,6 +57,7 @@ sb.auth.onAuthStateChange((evento, session) => {
     if (evento === 'SIGNED_IN' || evento === 'INITIAL_SESSION') {
       mostrar('directo');
       conectar(session.user.id);
+      cargarTarjetas(); // para saber qué palabras ya están guardadas
     }
   } else {
     if (canal) { sb.removeChannel(canal); canal = null; canalListo = false; }
@@ -321,6 +324,15 @@ function abrirFicha(fi, ti) {
   if (d.b && d.b.toLowerCase() !== d.t.toLowerCase()) dato(dl, 'Forma base', d.b);
   dato(dl, 'Tipo', NOMBRES_TIPO[d.p] || d.p);
   dato(dl, 'Tiempo verbal', d.tv);
+  dato(dl, 'Género', d.g === 'f' ? 'femenino' : d.g === 'm' ? 'masculino' : null);
+  const acciones = $('ficha-acciones');
+  acciones.replaceChildren();
+  if (d.p !== 'x') {
+    acciones.append(expr
+      ? botonAnadir(tarjetaDePalabra(d, frase, episodio.id), '＋ Añadir la palabra', '✓ Palabra guardada')
+      : botonAnadir(tarjetaDePalabra(d, frase, episodio.id)));
+  }
+  if (expr) acciones.append(botonAnadir(tarjetaDeExpresion(expr, frase, episodio.id), '＋ Añadir la expresión', '✓ Expresión guardada'));
   $('velo').classList.remove('oculto');
   $('ficha').classList.remove('oculto');
   $('ajustes').classList.add('oculto');
@@ -340,6 +352,7 @@ function cerrarFicha() {
   $('ajustes').classList.add('oculto');
 }
 $('velo').addEventListener('click', cerrarFicha);
+document.querySelectorAll('.cerrar-ficha').forEach((b) => b.addEventListener('click', cerrarFicha));
 
 // ---------------------------------------------------------------------------
 // Ajustes

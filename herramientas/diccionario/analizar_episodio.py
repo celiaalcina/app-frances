@@ -63,6 +63,10 @@ def analizar_frase(an, doc):
             tr, origen = an.traducir(tok)
             if tr:
                 d["tr"], d["o"] = tr, origen
+            if d["p"] == "noun":
+                genero = tok.morph.get("Gender")
+                if genero:
+                    d["g"] = "f" if genero[0] == "Fem" else "m"
             if tok.i in token_expr:
                 d["e"] = token_expr[tok.i]
         toks.append(d)

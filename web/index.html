@@ -35,6 +35,7 @@
         <div id="titulo" class="titulo">Esperando a Netflix…</div>
         <div id="estado" class="estado">Abre un episodio en el ordenador</div>
       </div>
+      <button id="btn-tarjetas" class="icono" aria-label="Tarjetas">🗂</button>
       <button id="btn-ajustes" class="icono" aria-label="Ajustes">⚙︎</button>
     </header>
 
@@ -44,9 +45,15 @@
     <button id="btn-mando" class="mando" aria-label="Pausar o reanudar la serie" disabled>⏯</button>
   </main>
 
+  <!-- Flashcards -->
+  <main id="pantalla-tarjetas" class="pantalla oculto">
+    <div id="tarjetas-contenido" class="tarjetas-contenido"></div>
+  </main>
+
   <!-- Ficha de una palabra -->
   <div id="velo" class="velo oculto"></div>
   <section id="ficha" class="ficha oculto" role="dialog" aria-modal="true" aria-labelledby="ficha-palabra">
+    <button class="cerrar-ficha" aria-label="Cerrar">✕</button>
     <div class="asa"></div>
     <div id="ficha-expresion" class="expresion oculto">
       <div class="etiqueta">Expresión</div>
@@ -57,10 +64,12 @@
     <div id="ficha-palabra" class="grande"></div>
     <div id="ficha-tr" class="traduccion"></div>
     <dl id="ficha-datos" class="datos"></dl>
+    <div id="ficha-acciones" class="acciones"></div>
   </section>
 
   <!-- Ajustes -->
   <section id="ajustes" class="ficha oculto" role="dialog" aria-modal="true" aria-labelledby="ajustes-titulo">
+    <button class="cerrar-ficha" aria-label="Cerrar">✕</button>
     <div class="asa"></div>
     <h2 id="ajustes-titulo">Ajustes</h2>
     <div class="fila">
@@ -87,7 +96,8 @@
   <script>
     setTimeout(function () {
       var login = document.getElementById('pantalla-login'), directo = document.getElementById('pantalla-directo');
-      if (login.classList.contains('oculto') && directo.classList.contains('oculto')) {
+      var tarjetas = document.getElementById('pantalla-tarjetas');
+      if (login.classList.contains('oculto') && directo.classList.contains('oculto') && tarjetas.classList.contains('oculto')) {
         document.getElementById('pantalla-fallo').classList.remove('oculto');
       }
     }, 10000);
