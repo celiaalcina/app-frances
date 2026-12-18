@@ -51,12 +51,14 @@ def main():
             tipo = an.tipo(tok)
             tv = an.tiempo_verbal(tok)
             tiempo = f"{tv[1]} de *{tv[0]}*" if tv and tv[1] else ""
-            lema = tv[0] if tv else tok.lemma_
+            lema = an.forma_base(tok)
             tr, origen = an.traduccion(lema, tok.text, tipo) if dic else (None, None)
+            if not tr and dic and lema != an.lema(tok):
+                tr, origen = an.traduccion(an.lema(tok), tok.text, tipo)
             if tipo not in ("det", "prep", "conj", "pron", "name"):
                 total += 1
                 con_trad += 1 if tr else 0
-            tr_txt = (f"{tr}" + (" *(def.)*" if origen == "definición" else "")) if tr else ("—" if dic else "")
+            tr_txt = (f"{tr}" + ({"definición": " *(def.)*", "subtítulos": " *(subt.)*"}.get(origen, ""))) if tr else ("—" if dic else "")
             print(f"| {tok.text} | {lema} | {NOMBRES_TIPO.get(tipo, tipo)} | {tiempo} | {tr_txt} |")
         print()
     if dic:

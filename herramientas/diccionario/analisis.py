@@ -81,11 +81,42 @@ class Analizador:
     def lema(self, tok):
         """Forma base. Si spaCy da un lema que no cuadra con las tablas (continues → continu),
         manda la tabla de conjugación."""
+        if tok.pos_ in ("ADP", "CCONJ", "SCONJ"):
+            return norm(tok.text)  # spaCy confunde "entre" (preposición) con "entrer"
         if self.tipo(tok) == "verb":
-            candidatos = self.lex.get(norm(tok.text), [])
-            if candidatos and tok.lemma_ not in {c[0] for c in candidatos}:
-                return candidatos[0][0]
+            lemas = []
+            for c in self.lex.get(norm(tok.text), []):
+                if c[0] not in lemas:
+                    lemas.append(c[0])
+            if lemas and tok.lemma_ not in lemas:
+                # Entre varios (être / estre), el que está en el diccionario
+                return next((l for l in lemas if l in self.dic), lemas[0])
         return tok.lemma_
+
+    def reflexivo(self, tok):
+        """¿Es un verbo pronominal en esta frase? (se lever, je me suis levée, nous nous voyons)"""
+        sujeto = next((norm(c.text) for c in tok.children if c.dep_.startswith("nsubj")), None)
+        for c in tok.children:
+            t = norm(c.text)
+            if t in ("se", "s'"):
+                return True
+            if (t in ("me", "m'") and sujeto in ("je", "j'")) or (t in ("te", "t'") and sujeto == "tu") \
+                    or (t == "nous" and sujeto == "nous" and c.i != tok.i) or (t == "vous" and sujeto == "vous"):
+                if c.dep_ != "nsubj":
+                    return True
+        return False
+
+    def forma_base(self, tok):
+        """Lo que se busca en el diccionario: el infinitivo (con «se» si es pronominal) o la forma base."""
+        tv = self.tiempo_verbal(tok)
+        if not tv:
+            return self.lema(tok)
+        verbo = tv[0]
+        # El auxiliar no lleva el pronombre: se mira el verbo principal
+        principal = tok.head if tok.dep_ in ("aux:tense", "aux:pass", "cop") else tok
+        if self.reflexivo(principal) and verbo not in ("être", "avoir"):
+            return ("s'" if verbo[0] in "aeiouhéèêâîôû" else "se ") + verbo
+        return verbo
 
     # --- tiempos verbales -------------------------------------------------------------
     def modo_tiempo(self, tok, lema=None):
@@ -178,18 +209,21 @@ class Analizador:
         if re.fullmatch(r"[A-ZÉÈ]{2,6}", tok.text):
             return "sigla"
         tipo = TIPOS.get(tok.pos_, tok.pos_.lower())
+        if tipo == "verb" and self.lex and tok.lemma_ not in self.lemas_verbo:
+            # spaCy a veces llama verbo a lo que no lo es (honnête; marre en «j'en ai marre»).
+            candidatos = self.lex.get(texto, [])
+            participio = any(c[1] == "participle" for c in candidatos)
+            if not candidatos or ("Part" in tok.morph.get("VerbForm") and not participio):
+                entrada = self.dic.get(tok.lemma_) or self.dic.get(texto) or {}
+                otros = [p for p in entrada if p != "verb"]
+                if otros:
+                    return otros[0]
         # Forma conjugada justo después de un pronombre sujeto: es un verbo (tu continues).
         if tipo in ("adj", "noun") and texto in self.lex and tok.i > 0:
             previo = tok.doc[tok.i - 1]
             if norm(previo.text) in PRONOMBRES_SUJETO or (norm(previo.text) in ("ne", "n'") and tok.i > 1
                                                           and norm(tok.doc[tok.i - 2].text) in PRONOMBRES_SUJETO):
                 return "verb"
-        # spaCy a veces llama verbo a lo que no lo es (honnête, marre): las tablas lo desmienten.
-        if tipo == "verb" and self.lex and texto not in self.lex and tok.lemma_ not in self.lemas_verbo:
-            entrada = self.dic.get(tok.lemma_) or self.dic.get(texto) or {}
-            otros = [p for p in entrada if p != "verb"]
-            if otros:
-                return otros[0]
         return tipo
 
     # --- expresiones ----------------------------------------------------------------
@@ -206,6 +240,10 @@ class Analizador:
                 for candidata in (texto, lemas):
                     if candidata in self.expresiones:
                         ini, fin = trozo[0].i, trozo[-1].i
+                        # «ça va m'énerver» no es «ça va» (¿qué tal?): aller lleva un infinitivo detrás
+                        if any(t.lemma_ == "aller" and any("Inf" in c.morph.get("VerbForm") and c.i > fin
+                                                          for c in t.children) for t in trozo):
+                            break
                         if not any(not (fin < a or ini > b) for a, b, _ in encontradas):
                             encontradas.append((ini, fin, candidata))
                         break
@@ -214,7 +252,7 @@ class Analizador:
     # --- traducción -----------------------------------------------------------------
     def traduccion(self, lema, texto, tipo):
         """La traducción más común: primero la de la acepción 1 del Wiktionary francés."""
-        for clave in (lema, texto, lema.lower(), norm(texto)):
+        for clave in (lema, norm(lema), texto, lema.lower(), norm(texto)):
             entrada = self.dic.get(clave)
             if not entrada:
                 continue
@@ -223,6 +261,9 @@ class Analizador:
             for datos in candidatos:
                 if datos.get("tr"):
                     return datos["tr"][0], "traducción"
+            for datos in candidatos:
+                if datos.get("sub"):
+                    return datos["sub"][0], "subtítulos"
             for datos in candidatos:
                 if datos.get("def"):
                     return limpiar_definicion(datos["def"][0]), "definición"
