@@ -19,7 +19,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Instalar
-        run: pip install --extra-index-url https://download.pytorch.org/whl/cpu "torch==2.*+cpu" "transformers>=4.40,<5" ctranslate2 sentencepiece sacremoses
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "transformers>=4.40,<5" ctranslate2 sentencepiece sacremoses
       - name: Comparar
         working-directory: herramientas/traductor
         run: python comparar.py ../diccionario/frases_prueba.txt informe.md
