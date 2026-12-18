@@ -60,6 +60,7 @@ NOMBRES_TIPO = {
     "noun": "nombre", "name": "nombre propio", "verb": "verbo", "adj": "adjetivo", "adv": "adverbio",
     "intj": "interjección", "pron": "pronombre", "det": "determinante", "prep": "preposición",
     "conj": "conjunción", "num": "número", "sigla": "sigla", "phrase": "expresión",
+    "otra": "parte de una expresión",
 }
 ORDEN_MODOS = ["indicative", "conditional", "subjunctive", "imperative", "infinitive", "participle"]
 PRONOMBRES_SUJETO = {"je", "j'", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles"}
@@ -218,8 +219,8 @@ class Analizador:
             if not candidatos or (("Part" in tok.morph.get("VerbForm") or con_auxiliar) and not participio):
                 entrada = self.dic.get(tok.lemma_) or self.dic.get(texto) or {}
                 otros = [p for p in entrada if p != "verb"]
-                if otros:
-                    return otros[0]
+                # Sin otra categoría en el diccionario: palabra suelta de una expresión (marre)
+                return otros[0] if otros else "otra"
         # Forma conjugada justo después de un pronombre sujeto: es un verbo (tu continues).
         if tipo in ("adj", "noun") and texto in self.lex and tok.i > 0:
             previo = tok.doc[tok.i - 1]
