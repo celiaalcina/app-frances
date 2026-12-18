@@ -146,8 +146,8 @@ Expresiones: **en avoir marre** → harto
 | Franchement | franchement | adverbio |  | francamente |
 | j' | je | pronombre |  | yo |
 | en | en | pronombre |  | en |
-| ai | marre | verbo | passé composé (pretérito perfecto) de *marre* | — |
-| marre | marre | verbo | passé composé (pretérito perfecto) de *marre* | — |
+| ai | avoir | verbo | présent (presente) de *avoir* | tener |
+| marre | marre | parte de una expresión |  | — |
 | de | de | preposición |  | de |
 | ces | ce | determinante |  | este |
 | histoires | histoire | nombre |  | historia |
@@ -263,4 +263,4 @@ Expresiones: **un peu** → un poco
 | la | le | determinante |  | el |
 | MMA | mma | sigla |  | — |
 
-**Cobertura:** 78 de 83 palabras con contenido tienen traducción.
+**Cobertura:** 79 de 83 palabras con contenido tienen traducción.
