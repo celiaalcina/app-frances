@@ -1,0 +1,406 @@
+{
+  "fr": {
+    "word": "accueil",
+    "lang_code": "fr",
+    "pos": "noun",
+    "translations_es": [
+      {
+        "lang_code": "es",
+        "lang": "Espagnol",
+        "word": "recepción",
+        "sense": "Lieu",
+        "sense_index": 2
+      },
+      {
+        "lang_code": "es",
+        "lang": "Espagnol",
+        "word": "acogida",
+        "sense": "Fait d’accueillir",
+        "sense_index": 3
+      },
+      {
+        "lang_code": "es",
+        "lang": "Espagnol",
+        "word": "recepción",
+        "sense": "Fait d’accueillir",
+        "sense_index": 3
+      }
+    ],
+    "senses": [
+      {
+        "glosses": [
+          "Cérémonie ou prestation réservée à un nouvel arrivant, consistant généralement à lui souhaiter la bienvenue et à l’aider dans son intégration ou ses démarches."
+        ],
+        "categories": [
+          "Exemples en français"
+        ],
+        "examples": [
+          {
+            "text": "Nous réservâmes aux nouveaux venus un accueil qui fut cordial et empressé, mais le temps n’était pas aux effusions et d’un commun avis, il fallait agir vite.",
+            "bold_text_offsets": [
+              [
+                38,
+                45
+              ]
+            ],
+            "ref": "Jean-Baptiste Charcot, Dans la mer du Groenland, 1928"
+          },
+          {
+            "text": "Partout elle avait trouvé bon accueil, prompt assentiment, mais elle se propose d’aller plus outre.",
+            "bold_text_offsets": [
+              [
+                30,
+                37
+              ]
+            ],
+            "ref": "Jean Rogissart, Passantes d’Octobre, Librairie Arthème Fayard, Paris, 1958"
+          },
+          {
+            "text": "Notre hôte, absent au moment de notre arrivée, ne tarde pas à paraître et me fait l’accueil auquel je m'attendais de sa part.",
+            "bold_text_offsets": [
+              [
+                84,
+                91
+              ]
+            ],
+            "ref": "Frédéric Weisgerber, Trois mois de campagne au Maroc : étude géographique de la région parcourue, Paris : Ernest Leroux, 1904, page 38"
+          }
+        ]
+      },
+      {
+        "glosses": [
+          "Lieu où sont accueillies les personnes."
+        ],
+        "categories": [
+          "Exemples en français"
+        ],
+        "examples": [
+          {
+            "text": "À l’accueil, ils t’expliqueront comment aller à son bureau.",
+            "bold_text_offsets": [
+              [
+                4,
+                11
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "forms": [
+      {
+        "form": "accueils",
+        "tags": [
+          "plural"
+        ],
+        "ipas": [
+          "\\a.kœj\\"
+        ]
+      }
+    ]
+  },
+  "verbo": {
+    "word": "lire",
+    "lang_code": "fr",
+    "pos": "verb",
+    "translations_es": [
+      {
+        "lang_code": "es",
+        "lang": "Espagnol",
+        "word": "leer",
+        "sense": "Interpréter des informations écrites."
+      },
+      {
+        "lang_code": "es",
+        "lang": "Espagnol",
+        "word": "leer",
+        "sense": "Suivre des yeux ce qui est écrit ou imprimé."
+      },
+      {
+        "lang_code": "es",
+        "lang": "Espagnol",
+        "word": "leer",
+        "sense": "Prendre connaissance et comprendre un texte écrit."
+      }
+    ],
+    "senses": [
+      {
+        "glosses": [
+          "Interpréter des informations écrites sous forme de mots ou de dessins sur un support."
+        ],
+        "categories": [
+          "Exemples en français"
+        ],
+        "examples": [
+          {
+            "text": "On lit ce livre absolument comme au bord de la cascade on entendrait, rêveur, le gazouillement des eaux.",
+            "bold_text_offsets": [
+              [
+                3,
+                6
+              ]
+            ],
+            "ref": "Jules Michelet, Du prêtre, de la femme, de la famille, 3ᵉ éd., Hachette & Paulin, 1845, page 133"
+          },
+          {
+            "text": "Ceux qui ne savent pas lire connaissent au moins certaines lettres qui les guident, ou, s’ils ne les connaissent pas, ils en remarquent la forme et l’arrangement avec la sûreté d’observation qui aide le sauvage à retrouver sa direction dans la forêt vierge.",
+            "bold_text_offsets": [
+              [
+                23,
+                27
+              ]
+            ],
+            "ref": "George Sand, Journal d'un voyageur pendant la guerre, 1871, page 289"
+          },
+          {
+            "text": "[…] ; je me souviens d’avoir lu autrefois, dans un manuel de Paul Bert, que le principe fondamental de la morale s’appuie sur les enseignements de Zoroastre et sur la Constitution de l’an III ; […].",
+            "bold_text_offsets": [
+              [
+                29,
+                31
+              ]
+            ],
+            "ref": "Georges Sorel, Réflexions sur la violence, chapitre VII, La morale des producteurs, 1908, page 315"
+          },
+          {
+            "text": "[…], mais vous comprenez bien qu’on ne donne pas une égale attention à tout ce qu’on lit ou qu’on parcourt dans les colonnes des journaux […].",
+            "bold_text_offsets": [
+              [
+                85,
+                88
+              ]
+            ],
+            "ref": "Louis Pergaud, Un point d’histoire, dans Les Rustiques, nouvelles villageoises, 1921"
+          },
+          {
+            "text": "Il était célèbre par une obstination admirable à apprendre à écrire et à lire ; le résultat ne fut pas étonnant ; il faut croire qu’il est bien difficile d’apprendre à lire ; […].",
+            "bold_text_offsets": [
+              [
+                73,
+                77
+              ],
+              [
+                168,
+                172
+              ]
+            ],
+            "ref": "Alain, Souvenirs de guerre, Hartmann, 1937, page 75"
+          },
+          {
+            "text": "Mais lire, c’est surtout entrer en soi-même, apprendre à se considérer comme un monde de signes, de messages codés, de rébus.",
+            "bold_text_offsets": [
+              [
+                5,
+                9
+              ]
+            ],
+            "ref": "Philippe Sollers, Éloge de l’infini, Gallimard, page 619"
+          },
+          {
+            "text": "Le verbe lire ne supporte pas l’impératif. Aversion qu’il partage avec quelques autres ; le verbe « aimer »… le verbe « rêver »…\nOn peut toujours essayer, bien sûr. Allez-y : « Aime-moi ! » « Rêve ! » « Lis ! » « Lis ! Mais lis donc, bon sang, je t’ordonne de lire ! »\n— Monte dans ta chambre et lis !\nRésultat ?\nNéant.",
+            "bold_text_offsets": [
+              [
+                9,
+                13
+              ],
+              [
+                260,
+                264
+              ]
+            ],
+            "ref": "Daniel Pennac, Comme un roman, Gallimard, 1992, page 13"
+          },
+          {
+            "text": "Une caméra embarquée sera capable de \"lire\" les panneaux de signalisation ou les données cartographiques du GPS et les comparer avec la vitesse du véhicule avant d’avertir le conducteur s’il dépasse la limitation de vitesse.",
+            "bold_text_offsets": [
+              [
+                38,
+                42
+              ]
+            ],
+            "ref": "Cyril Brioulet, Toutes les voitures neuves sauront \"lire\" les panneaux et vous inciter à ralentir, à partir du 1ᵉʳ juillet, La Dépêche du Midi, 19 mai 2024"
+          }
+        ]
+      },
+      {
+        "glosses": [
+          "Suivre des yeux ce qui est écrit ou imprimé, avec la connaissance des sons que les lettres figurent ; soit en ne proférant pas les mots, soit en les proférant à haute voix."
+        ],
+        "categories": [
+          "Exemples en français"
+        ],
+        "examples": [
+          {
+            "text": "Ce qui m’étonne, c’est que le propriétaire dudit bouquin ne semble pas le lire de droite à gauche. Est-ce qu’il ne serait pas imprimé en caractères chinois ?",
+            "bold_text_offsets": [
+              [
+                74,
+                78
+              ]
+            ],
+            "ref": "Jules Verne, Claudius Bombarnac, chapitre VI, J. Hetzel et Cⁱᵉ, Paris, 1892"
+          },
+          {
+            "text": "Devenue totalement sourde, cette cagole de Catherine ne leur prêtait nulle attention. Un mince sourire flottait sur son visage et elle lisait.",
+            "bold_text_offsets": [
+              [
+                135,
+                141
+              ]
+            ],
+            "ref": "Maurice Lemoine, Les cités interdites, Éditions de l'Encre, 1987, page 129"
+          }
+        ]
+      }
+    ],
+    "forms": [
+      {
+        "form": "lire",
+        "tags": [
+          "infinitive",
+          "present"
+        ],
+        "ipas": [
+          "\\liʁ\\"
+        ],
+        "source": "Conjugaison:français/lire"
+      },
+      {
+        "form": "avoir lu",
+        "tags": [
+          "infinitive",
+          "past"
+        ],
+        "ipas": [
+          "\\a.vwaʁ ly\\"
+        ],
+        "source": "Conjugaison:français/lire"
+      },
+      {
+        "form": "en lisant",
+        "tags": [
+          "gerund",
+          "present"
+        ],
+        "ipas": [
+          "\\ɑ̃ li.zɑ̃\\"
+        ],
+        "source": "Conjugaison:français/lire"
+      },
+      {
+        "form": "en ayant lu",
+        "tags": [
+          "gerund",
+          "past"
+        ],
+        "ipas": [
+          "\\ɑ̃.n‿ɛ.jɑ̃ ly\\"
+        ],
+        "source": "Conjugaison:français/lire"
+      },
+      {
+        "form": "lisant",
+        "tags": [
+          "participle",
+          "present"
+        ],
+        "ipas": [
+          "\\li.zɑ̃\\"
+        ],
+        "source": "Conjugaison:français/lire"
+      },
+      {
+        "form": "lu",
+        "tags": [
+          "participle",
+          "past"
+        ],
+        "ipas": [
+          "\\ly\\"
+        ],
+        "source": "Conjugaison:français/lire"
+      },
+      {
+        "form": "je lis",
+        "tags": [
+          "indicative",
+          "present"
+        ],
+        "ipas": [
+          "\\ʒə li\\"
+        ],
+        "source": "Conjugaison:français/lire"
+      },
+      {
+        "form": "tu lis",
+        "tags": [
+          "indicative",
+          "present"
+        ],
+        "ipas": [
+          "\\ty li\\"
+        ],
+        "source": "Conjugaison:français/lire"
+      },
+      {
+        "form": "il/elle/on lit",
+        "tags": [
+          "indicative",
+          "present"
+        ],
+        "ipas": [
+          "\\[il/ɛl/ɔ̃] li\\"
+        ],
+        "source": "Conjugaison:français/lire"
+      },
+      {
+        "form": "nous lisons",
+        "tags": [
+          "indicative",
+          "present"
+        ],
+        "ipas": [
+          "\\nu li.zɔ̃\\"
+        ],
+        "source": "Conjugaison:français/lire"
+      },
+      {
+        "form": "vous lisez",
+        "tags": [
+          "indicative",
+          "present"
+        ],
+        "ipas": [
+          "\\vu li.ze\\"
+        ],
+        "source": "Conjugaison:français/lire"
+      },
+      {
+        "form": "ils/elles lisent",
+        "tags": [
+          "indicative",
+          "present"
+        ],
+        "ipas": [
+          "\\[il/ɛl] liz\\"
+        ],
+        "source": "Conjugaison:français/lire"
+      }
+    ]
+  },
+  "es": {
+    "word": "hiragana",
+    "lang_code": "fr",
+    "pos": "noun",
+    "translations_es": [],
+    "senses": [
+      {
+        "glosses": [
+          "Hiragana."
+        ],
+        "sense_index": "1"
+      }
+    ],
+    "forms": []
+  }
+}

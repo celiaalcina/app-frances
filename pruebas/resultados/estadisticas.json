@@ -1,0 +1,334 @@
+{
+  "fr_lineas": 7497189,
+  "fr_entradas": 56466,
+  "es_lineas": 1016609,
+  "es_entradas": 8682,
+  "verbos_conjugados": 35511,
+  "palabras": 57861,
+  "expresiones": 15461,
+  "formas_conjugadas": 1130096,
+  "muestra_conjugaciones": {
+    "avais": [
+      [
+        "avoir",
+        "indicative",
+        "imperfect",
+        "1s"
+      ],
+      [
+        "avoir",
+        "indicative",
+        "imperfect",
+        "2s"
+      ],
+      [
+        "s’avoir",
+        "indicative",
+        "imperfect",
+        "1s"
+      ],
+      [
+        "s’avoir",
+        "indicative",
+        "imperfect",
+        "2s"
+      ],
+      [
+        "avoir le boyau de la rigolade",
+        "indicative",
+        "imperfect",
+        "1s"
+      ],
+      [
+        "avoir le boyau de la rigolade",
+        "indicative",
+        "imperfect",
+        "2s"
+      ],
+      [
+        "avoir un coup dans le nez",
+        "indicative",
+        "imperfect",
+        "1s"
+      ],
+      [
+        "avoir un coup dans le nez",
+        "indicative",
+        "imperfect",
+        "2s"
+      ],
+      [
+        "avoir l’air capable",
+        "indicative",
+        "imperfect",
+        "1s"
+      ],
+      [
+        "avoir l’air capable",
+        "indicative",
+        "imperfect",
+        "2s"
+      ]
+    ],
+    "aurions": [
+      [
+        "avoir",
+        "conditional",
+        "present",
+        "1p"
+      ],
+      [
+        "s’avoir",
+        "conditional",
+        "present",
+        "1p"
+      ],
+      [
+        "avoir le boyau de la rigolade",
+        "conditional",
+        "present",
+        "1p"
+      ],
+      [
+        "avoir un coup dans le nez",
+        "conditional",
+        "present",
+        "1p"
+      ],
+      [
+        "avoir l’air capable",
+        "conditional",
+        "present",
+        "1p"
+      ]
+    ],
+    "savais": [
+      [
+        "savoir",
+        "indicative",
+        "imperfect",
+        "1s"
+      ],
+      [
+        "savoir",
+        "indicative",
+        "imperfect",
+        "2s"
+      ]
+    ],
+    "sois": [
+      [
+        "être",
+        "subjunctive",
+        "present",
+        "1s"
+      ],
+      [
+        "être",
+        "subjunctive",
+        "present",
+        "2s"
+      ],
+      [
+        "être",
+        "imperative",
+        "present",
+        ""
+      ],
+      [
+        "estre",
+        "subjunctive",
+        "present",
+        "1s"
+      ],
+      [
+        "estre",
+        "subjunctive",
+        "present",
+        "2s"
+      ],
+      [
+        "estre",
+        "imperative",
+        "present",
+        ""
+      ],
+      [
+        "être trop",
+        "subjunctive",
+        "present",
+        "1s"
+      ],
+      [
+        "être trop",
+        "subjunctive",
+        "present",
+        "2s"
+      ],
+      [
+        "être trop",
+        "imperative",
+        "present",
+        ""
+      ],
+      [
+        "être capable de tout",
+        "subjunctive",
+        "present",
+        "1s"
+      ],
+      [
+        "être capable de tout",
+        "subjunctive",
+        "present",
+        "2s"
+      ],
+      [
+        "être capable de tout",
+        "imperative",
+        "present",
+        ""
+      ]
+    ],
+    "parle": [
+      [
+        "parler",
+        "indicative",
+        "present",
+        "1s"
+      ],
+      [
+        "parler",
+        "indicative",
+        "present",
+        "3s"
+      ],
+      [
+        "parler",
+        "subjunctive",
+        "present",
+        "1s"
+      ],
+      [
+        "parler",
+        "subjunctive",
+        "present",
+        "3s"
+      ],
+      [
+        "parler",
+        "imperative",
+        "present",
+        ""
+      ],
+      [
+        "se parler",
+        "indicative",
+        "present",
+        "1s"
+      ],
+      [
+        "se parler",
+        "indicative",
+        "present",
+        "3s"
+      ],
+      [
+        "se parler",
+        "subjunctive",
+        "present",
+        "1s"
+      ],
+      [
+        "se parler",
+        "subjunctive",
+        "present",
+        "3s"
+      ],
+      [
+        "se parler",
+        "imperative",
+        "present",
+        ""
+      ]
+    ],
+    "fit": [
+      [
+        "faire",
+        "indicative",
+        "past",
+        "3s"
+      ],
+      [
+        "se faire",
+        "indicative",
+        "past",
+        "3s"
+      ]
+    ],
+    "venue": [],
+    "marre": [
+      [
+        "marrer",
+        "indicative",
+        "present",
+        "1s"
+      ],
+      [
+        "marrer",
+        "indicative",
+        "present",
+        "3s"
+      ],
+      [
+        "marrer",
+        "subjunctive",
+        "present",
+        "1s"
+      ],
+      [
+        "marrer",
+        "subjunctive",
+        "present",
+        "3s"
+      ],
+      [
+        "marrer",
+        "imperative",
+        "present",
+        ""
+      ],
+      [
+        "se marrer",
+        "indicative",
+        "present",
+        "1s"
+      ],
+      [
+        "se marrer",
+        "indicative",
+        "present",
+        "3s"
+      ],
+      [
+        "se marrer",
+        "subjunctive",
+        "present",
+        "1s"
+      ],
+      [
+        "se marrer",
+        "subjunctive",
+        "present",
+        "3s"
+      ],
+      [
+        "se marrer",
+        "imperative",
+        "present",
+        ""
+      ]
+    ],
+    "honnête": []
+  }
+}
