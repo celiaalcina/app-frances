@@ -216,11 +216,15 @@ class Analizador:
             participio = any(c[1] == "participle" for c in candidatos)
             # Detrás de un auxiliar solo puede ir un participio («j'en ai marre»: marre no es verbo)
             con_auxiliar = any(c.dep_.startswith("aux") and c.lemma_ in ("avoir", "être") for c in tok.children)
-            if not candidatos or (("Part" in tok.morph.get("VerbForm") or con_auxiliar) and not participio):
-                entrada = self.dic.get(tok.lemma_) or self.dic.get(texto) or {}
-                otros = [p for p in entrada if p != "verb"]
-                # Sin otra categoría en el diccionario: palabra suelta de una expresión (marre)
+            entrada = self.dic.get(tok.lemma_) or self.dic.get(texto) or {}
+            otros = [p for p in entrada if p != "verb"]
+            if not candidatos and otros:
+                # No es ninguna forma verbal conocida y el diccionario dice otra cosa (honnête → adjetivo)
+                return otros[0]
+            if candidatos and ("Part" in tok.morph.get("VerbForm") or con_auxiliar) and not participio:
+                # Detrás de un auxiliar sin ser participio: no es verbo (marre en «j'en ai marre»)
                 return otros[0] if otros else "otra"
+            # Si no hay pruebas en contra, se confía en spaCy
         # Forma conjugada justo después de un pronombre sujeto: es un verbo (tu continues).
         if tipo in ("adj", "noun") and texto in self.lex and tok.i > 0:
             previo = tok.doc[tok.i - 1]

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>App francés</title>
+  <style>
+    body { font: 13px/1.45 system-ui, sans-serif; width: 300px; margin: 0; padding: 14px 16px; color: #1d1d1f; }
+    h1 { font-size: 15px; margin: 0 0 10px; }
+    label { display: block; margin: 8px 0 3px; font-weight: 600; }
+    input { box-sizing: border-box; width: 100%; padding: 7px 8px; border: 1px solid #c7c7cc; border-radius: 7px; font: inherit; }
+    button { margin-top: 12px; padding: 7px 12px; border: 0; border-radius: 7px; background: #1f6feb; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    button.secundario { background: #e5e5ea; color: #1d1d1f; }
+    .error { color: #c62828; margin-top: 8px; }
+    .dato { margin: 6px 0; }
+    .dato b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #6e6e73; }
+    .oculto { display: none; }
+  </style>
+</head>
+<body>
+  <h1>App francés</h1>
+
+  <form id="login" class="oculto">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password">Contraseña</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Iniciar sesión</button>
+    <div id="error" class="error"></div>
+  </form>
+
+  <div id="panel" class="oculto">
+    <div class="dato"><b>Sesión</b><span id="quien"></span></div>
+    <div class="dato"><b>Episodio</b><span id="episodio">Abre un episodio en Netflix y activa los subtítulos en francés.</span></div>
+    <div class="dato"><b>Subtítulos</b><span id="subida">—</span></div>
+    <div class="dato"><b>En directo</b><span id="directo">—</span></div>
+    <div id="aviso" class="error"></div>
+    <button id="salir" class="secundario">Cerrar sesión</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

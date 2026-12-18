@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Français">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icono-180.png">
+  <link rel="stylesheet" href="estilo.css">
+  <title>Français</title>
+</head>
+<body>
+  <!-- Inicio de sesión -->
+  <main id="pantalla-login" class="pantalla oculto">
+    <form id="form-login" class="tarjeta">
+      <h1>Français</h1>
+      <p class="suave">Inicia sesión con tu usuaria de la app.</p>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" inputmode="email" required>
+      <label for="password">Contraseña</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Entrar</button>
+      <p id="error-login" class="error"></p>
+    </form>
+  </main>
+
+  <!-- Subtítulos en directo -->
+  <main id="pantalla-directo" class="pantalla oculto">
+    <header class="barra">
+      <div class="titulo-bloque">
+        <div id="titulo" class="titulo">Esperando a Netflix…</div>
+        <div id="estado" class="estado">Abre un episodio en el ordenador</div>
+      </div>
+      <button id="btn-ajustes" class="icono" aria-label="Ajustes">⚙︎</button>
+    </header>
+
+    <section id="frases" class="frases" aria-live="polite"></section>
+
+    <button id="btn-directo" class="volver oculto">↓ Volver al directo</button>
+  </main>
+
+  <!-- Ficha de una palabra -->
+  <div id="velo" class="velo oculto"></div>
+  <section id="ficha" class="ficha oculto" role="dialog" aria-modal="true" aria-labelledby="ficha-palabra">
+    <div class="asa"></div>
+    <div id="ficha-expresion" class="expresion oculto">
+      <div class="etiqueta">Expresión</div>
+      <div id="expr-texto" class="grande"></div>
+      <div id="expr-tr" class="traduccion"></div>
+    </div>
+    <div class="etiqueta" id="ficha-etiqueta-palabra">Palabra</div>
+    <div id="ficha-palabra" class="grande"></div>
+    <div id="ficha-tr" class="traduccion"></div>
+    <dl id="ficha-datos" class="datos"></dl>
+  </section>
+
+  <!-- Ajustes -->
+  <section id="ajustes" class="ficha oculto" role="dialog" aria-modal="true" aria-labelledby="ajustes-titulo">
+    <div class="asa"></div>
+    <h2 id="ajustes-titulo">Ajustes</h2>
+    <div class="fila">
+      <span>Sincronización</span>
+      <span class="control">
+        <button id="ajuste-menos" class="pequeno">−</button>
+        <span id="ajuste-valor">0,0 s</span>
+        <button id="ajuste-mas" class="pequeno">+</button>
+      </span>
+    </div>
+    <p class="suave">Solo si notas que el móvil va adelantado (−) o atrasado (+) respecto a la tele.</p>
+    <div class="fila"><span>Sesión</span><span id="ajustes-email" class="suave"></span></div>
+    <button id="btn-salir" class="secundario">Cerrar sesión</button>
+  </section>
+
+  <!-- Si la app no arranca (sin internet, o falla la librería), se avisa en lugar de dejar la pantalla en blanco -->
+  <main id="pantalla-fallo" class="pantalla oculto">
+    <div class="tarjeta" style="margin: auto 20px;">
+      <h1>No se ha podido cargar</h1>
+      <p class="suave">Comprueba la conexión a internet y vuelve a abrir la app.</p>
+      <button onclick="location.reload()">Reintentar</button>
+    </div>
+  </main>
+  <script>
+    setTimeout(function () {
+      var login = document.getElementById('pantalla-login'), directo = document.getElementById('pantalla-directo');
+      if (login.classList.contains('oculto') && directo.classList.contains('oculto')) {
+        document.getElementById('pantalla-fallo').classList.remove('oculto');
+      }
+    }, 10000);
+  </script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
