@@ -1,0 +1,50 @@
+name: Preparar el traductor de frases
+
+# Se ejecuta una vez (o al cambiar el traductor). Deja el modelo listo en la «release»
+# traductor-actual, de donde lo descarga el análisis de cada episodio.
+on:
+  push:
+    branches: [main]
+    paths: ["herramientas/traductor/**", ".github/workflows/preparar-traductor.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: herramientas/traductor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar (PyTorch solo aquí, para convertir el modelo)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "transformers>=4.40,<5" ctranslate2 sentencepiece sacremoses
+      - name: Convertir y comprobar
+        run: python preparar.py ../diccionario/frases_prueba.txt informe.md
+      - name: Publicar el traductor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view traductor-actual >/dev/null 2>&1 || \
+            gh release create traductor-actual --title "Traductor de frases (versión actual)" \
+              --notes "OPUS-MT fr-es (Universidad de Helsinki, Apache-2.0) convertido a CTranslate2 int8. Generado automáticamente." --latest=false
+          gh release upload traductor-actual traductor-fr-es.tar.gz --clobber
+      - name: Subir el informe
+        working-directory: .
+        run: |
+          mkdir -p pruebas/resultados
+          cp herramientas/traductor/informe.md pruebas/resultados/traductor.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pruebas/resultados/traductor.md
+          git commit -m "Informe del traductor de frases" || exit 0
+          git pull --rebase
+          git push
