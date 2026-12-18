@@ -201,7 +201,11 @@ def main():
     salida = {}
     for palabra, por_pos in dic.items():
         salida[palabra] = {pos: {k: v for k, v in datos.items() if v} for pos, datos in por_pos.items()}
-    stats["muestra_diccionario"] = {k: salida.get(k) for k in ("sûr", "aimer", "réfléchir", "s'engager", "truc", "revoir", "entre")}
+    stats["muestra_diccionario"] = {k: salida.get(k) for k in (
+        "sûr", "aimer", "réfléchir", "engager", "s'engager", "rencontrer", "se rencontrer", "revoir",
+        "marre", "lever", "se lever", "hum", "demande", "mariage")}
+    stats["pronominales"] = sum(1 for k in salida if k.startswith(("se ", "s'")))
+    stats["revoir_en_subtitulos"] = sorted(frec.get("revoir", {}).items(), key=lambda kv: -kv[1])[:8]
 
     with gzip.open("diccionario.json.gz", "wt", encoding="utf-8") as f:
         json.dump(salida, f, ensure_ascii=False, separators=(",", ":"))

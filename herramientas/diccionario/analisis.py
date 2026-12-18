@@ -213,7 +213,9 @@ class Analizador:
             # spaCy a veces llama verbo a lo que no lo es (honnête; marre en «j'en ai marre»).
             candidatos = self.lex.get(texto, [])
             participio = any(c[1] == "participle" for c in candidatos)
-            if not candidatos or ("Part" in tok.morph.get("VerbForm") and not participio):
+            # Detrás de un auxiliar solo puede ir un participio («j'en ai marre»: marre no es verbo)
+            con_auxiliar = any(c.dep_.startswith("aux") and c.lemma_ in ("avoir", "être") for c in tok.children)
+            if not candidatos or (("Part" in tok.morph.get("VerbForm") or con_auxiliar) and not participio):
                 entrada = self.dic.get(tok.lemma_) or self.dic.get(texto) or {}
                 otros = [p for p in entrada if p != "verb"]
                 if otros:
@@ -250,6 +252,39 @@ class Analizador:
         return sorted(encontradas)
 
     # --- traducción -----------------------------------------------------------------
+    def traducir(self, tok):
+        """(traducción, origen) de una palabra en su frase."""
+        tipo = self.tipo(tok)
+        tv = self.tiempo_verbal(tok)
+        if tv:
+            # Un verbo se busca siempre por su infinitivo, nunca por la forma conjugada
+            # (si no, «est» de «s'est rencontrés» saldría como «Este», el punto cardinal).
+            base = self.forma_base(tok)
+            if base != tv[0]:  # pronominal: s'engager
+                tr = self._buscar(base, "verb")
+                if tr[0]:
+                    return tr
+                pronominal = self._pronominal_espanol(tv[0])
+                if pronominal:
+                    return pronominal, "traducción"
+            return self._buscar(tv[0], "verb")
+        tr = self._buscar(self.lema(tok), tipo)
+        if tr[0]:
+            return tr
+        return self._buscar(norm(tok.text), tipo)
+
+    def _pronominal_espanol(self, verbo):
+        """Si Wiktionary no tiene «s'engager», busca entre las traducciones de «engager»
+        una pronominal española (comprometerse)."""
+        for datos in (self.dic.get(verbo) or {}).values():
+            for t in datos.get("tr", []):
+                if re.search(r"[aeií]rse\b", t):
+                    return t
+        return None
+
+    def _buscar(self, clave, tipo):
+        return self.traduccion(clave, clave, tipo)
+
     def traduccion(self, lema, texto, tipo):
         """La traducción más común: primero la de la acepción 1 del Wiktionary francés."""
         for clave in (lema, norm(lema), texto, lema.lower(), norm(texto)):

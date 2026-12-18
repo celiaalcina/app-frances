@@ -52,9 +52,7 @@ def main():
             tv = an.tiempo_verbal(tok)
             tiempo = f"{tv[1]} de *{tv[0]}*" if tv and tv[1] else ""
             lema = an.forma_base(tok)
-            tr, origen = an.traduccion(lema, tok.text, tipo) if dic else (None, None)
-            if not tr and dic and lema != an.lema(tok):
-                tr, origen = an.traduccion(an.lema(tok), tok.text, tipo)
+            tr, origen = an.traducir(tok) if dic else (None, None)
             if tipo not in ("det", "prep", "conj", "pron", "name"):
                 total += 1
                 con_trad += 1 if tr else 0
