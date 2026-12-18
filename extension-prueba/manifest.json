@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "App francés – prueba de subtítulos",
+  "version": "0.1.2",
+  "description": "Prueba técnica: comprueba que se pueden leer los subtítulos en francés y el tiempo de reproducción de Netflix. No envía nada a ningún sitio.",
+  "content_scripts": [
+    {
+      "matches": ["https://www.netflix.com/*"],
+      "js": ["prueba.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    }
+  ]
+}

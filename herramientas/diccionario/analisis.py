@@ -1,0 +1,234 @@
+"""Análisis de una frase en francés: forma base, tipo de palabra, tiempo verbal y expresiones.
+
+Reparto del trabajo:
+  - spaCy (fr_core_news_md): forma base y relaciones entre palabras (qué auxiliar va con qué verbo).
+  - Tablas de conjugación de Wiktionary: el modo y el tiempo de cada forma. spaCy se equivoca
+    con formas frecuentes (savais, avais, aurions), así que el tiempo no se toma de spaCy.
+  - Reglas propias: tiempos compuestos, perífrasis, interjecciones, siglas y expresiones.
+"""
+
+import re
+
+NOMBRE_SIMPLE = {
+    ("indicative", "present"): "présent (presente)",
+    ("indicative", "imperfect"): "imparfait (pretérito imperfecto)",
+    ("indicative", "past"): "passé simple (pretérito indefinido)",
+    ("indicative", "future"): "futur simple (futuro)",
+    ("conditional", "present"): "conditionnel présent (condicional)",
+    ("subjunctive", "present"): "subjonctif présent (presente de subjuntivo)",
+    ("subjunctive", "imperfect"): "subjonctif imparfait (imperfecto de subjuntivo)",
+    ("imperative", "present"): "impératif (imperativo)",
+    ("infinitive", "present"): "infinitif (infinitivo)",
+    ("participle", "present"): "participe présent (gerundio)",
+    ("participle", "past"): "participe passé (participio)",
+}
+NOMBRE_COMPUESTO = {  # según el tiempo del auxiliar
+    ("indicative", "present"): "passé composé (pretérito perfecto)",
+    ("indicative", "imperfect"): "plus-que-parfait (pluscuamperfecto)",
+    ("indicative", "past"): "passé antérieur (pretérito anterior)",
+    ("indicative", "future"): "futur antérieur (futuro perfecto)",
+    ("conditional", "present"): "conditionnel passé (condicional compuesto)",
+    ("subjunctive", "present"): "subjonctif passé (pretérito perfecto de subjuntivo)",
+    ("subjunctive", "imperfect"): "subjonctif plus-que-parfait (pluscuamperfecto de subjuntivo)",
+    ("imperative", "present"): "impératif passé (imperativo compuesto)",
+    ("infinitive", "present"): "infinitif passé (infinitivo compuesto)",
+    ("participle", "present"): "participe passé composé (gerundio compuesto)",
+}
+# spaCy → (modo, tiempo) de las tablas; solo se usa si una forma no está en las tablas.
+SPACY_A_TABLA = {
+    ("Ind", "Pres"): ("indicative", "present"), ("Ind", "Imp"): ("indicative", "imperfect"),
+    ("Ind", "Past"): ("indicative", "past"), ("Ind", "Fut"): ("indicative", "future"),
+    ("Cnd", "Pres"): ("conditional", "present"), ("Sub", "Pres"): ("subjunctive", "present"),
+    ("Sub", "Imp"): ("subjunctive", "imperfect"), ("Imp", "Pres"): ("imperative", "present"),
+}
+VERBOS_ETRE = {
+    "aller", "venir", "arriver", "partir", "entrer", "sortir", "monter", "descendre", "naître",
+    "mourir", "rester", "tomber", "retourner", "devenir", "revenir", "rentrer", "passer",
+    "parvenir", "intervenir", "survenir", "repartir", "ressortir", "redescendre", "remonter", "décéder",
+}
+PRONOMBRES_REFLEXIVOS = {"me", "te", "se", "nous", "vous", "m'", "t'", "s'"}
+INTERJECCIONES = {
+    "salut", "bonjour", "bonsoir", "coucou", "hum", "hmm", "euh", "bah", "ben", "oh", "ah", "eh", "hé",
+    "oups", "ouf", "bof", "waouh", "wow", "ouais", "merci", "pardon", "allez", "bravo", "chut", "aïe",
+    "hein", "zut", "mince", "putain", "oula", "olala", "ohlala", "voilà", "tiens", "bon",
+}
+TIPOS = {  # spaCy → código del diccionario
+    "NOUN": "noun", "PROPN": "name", "VERB": "verb", "AUX": "verb", "ADJ": "adj", "ADV": "adv",
+    "INTJ": "intj", "PRON": "pron", "DET": "det", "ADP": "prep", "CCONJ": "conj", "SCONJ": "conj", "NUM": "num",
+}
+NOMBRES_TIPO = {
+    "noun": "nombre", "name": "nombre propio", "verb": "verbo", "adj": "adjetivo", "adv": "adverbio",
+    "intj": "interjección", "pron": "pronombre", "det": "determinante", "prep": "preposición",
+    "conj": "conjunción", "num": "número", "sigla": "sigla", "phrase": "expresión",
+}
+ORDEN_MODOS = ["indicative", "conditional", "subjunctive", "imperative", "infinitive", "participle"]
+PRONOMBRES_SUJETO = {"je", "j'", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles"}
+
+
+def norm(texto):
+    return texto.replace("’", "'").lower()
+
+
+class Analizador:
+    def __init__(self, nlp, dic=None, lex=None):
+        self.nlp = nlp
+        self.dic = dic or {}
+        self.lex = lex or {}
+        self.lemas_verbo = {d[0] for formas in self.lex.values() for d in formas}
+        self.expresiones = {norm(p) for p in self.dic if " " in p}
+
+    # --- forma base ---------------------------------------------------------------
+    def lema(self, tok):
+        """Forma base. Si spaCy da un lema que no cuadra con las tablas (continues → continu),
+        manda la tabla de conjugación."""
+        if self.tipo(tok) == "verb":
+            candidatos = self.lex.get(norm(tok.text), [])
+            if candidatos and tok.lemma_ not in {c[0] for c in candidatos}:
+                return candidatos[0][0]
+        return tok.lemma_
+
+    # --- tiempos verbales -------------------------------------------------------------
+    def modo_tiempo(self, tok, lema=None):
+        """(modo, tiempo) de una forma conjugada, eligiendo entre las posibilidades de la tabla."""
+        candidatos = self.lex.get(norm(tok.text), [])
+        lema = lema or self.lema(tok)
+        propios = [c for c in candidatos if c[0] == lema] or candidatos
+        if not propios:
+            m = tok.morph
+            if "Inf" in m.get("VerbForm"):
+                return ("infinitive", "present")
+            clave = ((m.get("Mood") or [None])[0], (m.get("Tense") or [None])[0])
+            return SPACY_A_TABLA.get(clave)
+        opciones = {(c[1], c[2]) for c in propios}
+        if len(opciones) == 1:
+            return opciones.pop()
+        # Varias posibilidades (parle: presente, subjuntivo o imperativo): decide el contexto.
+        anteriores = [norm(t.text) for t in tok.doc[max(tok.sent.start, tok.i - 6):tok.i]]
+        tras_que = "que" in anteriores or "qu'" in anteriores
+        sin_sujeto = not any(c.dep_.startswith("nsubj") for c in tok.children)
+
+        def peso(op):
+            modo, _ = op
+            if modo == "subjunctive":
+                return 0 if tras_que else 9
+            if modo == "imperative":
+                return 1 if sin_sujeto and not tras_que else 8
+            return ORDEN_MODOS.index(modo) + 2
+
+        return sorted(opciones, key=peso)[0]
+
+    def tiempo_verbal(self, tok):
+        """(infinitivo del verbo principal, nombre del tiempo) para un verbo o auxiliar, o None."""
+        if self.tipo(tok) != "verb":
+            return None
+        # Un auxiliar (o "être" como cópula de un participio) toma el tiempo del conjunto.
+        if tok.dep_ in ("aux:tense", "aux:pass", "cop") and tok.lemma_ in ("avoir", "être"):
+            cabeza = tok.head
+            if self.tipo(cabeza) == "verb" and "Part" in cabeza.morph.get("VerbForm"):
+                return self.tiempo_verbal(cabeza)
+        verbform = tok.morph.get("VerbForm")
+        if "Part" in verbform and "Past" in tok.morph.get("Tense"):
+            auxs = sorted(
+                [c for c in tok.children if c.dep_ in ("aux:tense", "aux:pass", "cop") and c.lemma_ in ("avoir", "être")],
+                key=lambda c: c.i)
+            if auxs:
+                primero = auxs[0]
+                mt = self.modo_tiempo(primero, primero.lemma_)
+                reflexivo = any(norm(c.text) in PRONOMBRES_REFLEXIVOS for c in tok.children)
+                pasiva = (len(auxs) >= 2) or (
+                    primero.lemma_ == "être" and tok.lemma_ not in VERBOS_ETRE and not reflexivo)
+                if pasiva:
+                    # a été préparé → pasiva en passé composé; est préparé → pasiva en presente
+                    base = NOMBRE_COMPUESTO.get(mt) if len(auxs) >= 2 else NOMBRE_SIMPLE.get(mt)
+                    return tok.lemma_, f"voz pasiva, {base.split(' (')[0]}" if base else "voz pasiva"
+                nombre = NOMBRE_COMPUESTO.get(mt)
+                if nombre:
+                    return tok.lemma_, nombre
+            return tok.lemma_, NOMBRE_SIMPLE[("participle", "past")]
+        mt = self.modo_tiempo(tok)
+        # Perífrasis: aller + infinitivo, venir de + infinitivo
+        infs = [c for c in tok.children if c.dep_ in ("xcomp", "ccomp") and "Inf" in c.morph.get("VerbForm")]
+        if tok.lemma_ == "aller" and infs:
+            if mt == ("indicative", "present"):
+                return infs[0].lemma_, "futur proche (ir a + infinitivo)"
+            if mt == ("indicative", "imperfect"):
+                return infs[0].lemma_, "futur proche en pasado (iba a + infinitivo)"
+        if tok.lemma_ == "venir":
+            for c in tok.children:
+                if "Inf" in c.morph.get("VerbForm") and any(norm(g.text) in ("de", "d'") for g in c.children):
+                    if mt == ("indicative", "present"):
+                        return c.lemma_, "passé récent (acabar de + infinitivo)"
+                    if mt == ("indicative", "imperfect"):
+                        return c.lemma_, "passé récent en pasado (acababa de + infinitivo)"
+        # El infinitivo de una perífrasis lleva el nombre de la perífrasis
+        if "Inf" in verbform and tok.head is not tok and tok.head.lemma_ in ("aller", "venir"):
+            r = self.tiempo_verbal(tok.head)
+            if r and r[0] == tok.lemma_:
+                return r
+        return self.lema(tok), NOMBRE_SIMPLE.get(mt) if mt else None
+
+    # --- tipo de palabra ------------------------------------------------------------
+    def tipo(self, tok):
+        texto = norm(tok.text)
+        if texto in INTERJECCIONES:
+            siguiente = tok.doc[tok.i + 1] if tok.i + 1 < len(tok.doc) else None
+            aislada = siguiente is None or siguiente.is_punct
+            if tok.pos_ == "INTJ" or (aislada and tok.pos_ in ("PROPN", "NOUN", "PRON", "ADJ", "ADV")):
+                return "intj"
+        if re.fullmatch(r"[A-ZÉÈ]{2,6}", tok.text):
+            return "sigla"
+        tipo = TIPOS.get(tok.pos_, tok.pos_.lower())
+        # Forma conjugada justo después de un pronombre sujeto: es un verbo (tu continues).
+        if tipo in ("adj", "noun") and texto in self.lex and tok.i > 0:
+            previo = tok.doc[tok.i - 1]
+            if norm(previo.text) in PRONOMBRES_SUJETO or (norm(previo.text) in ("ne", "n'") and tok.i > 1
+                                                          and norm(tok.doc[tok.i - 2].text) in PRONOMBRES_SUJETO):
+                return "verb"
+        # spaCy a veces llama verbo a lo que no lo es (honnête, marre): las tablas lo desmienten.
+        if tipo == "verb" and self.lex and texto not in self.lex and tok.lemma_ not in self.lemas_verbo:
+            entrada = self.dic.get(tok.lemma_) or self.dic.get(texto) or {}
+            otros = [p for p in entrada if p != "verb"]
+            if otros:
+                return otros[0]
+        return tipo
+
+    # --- expresiones ----------------------------------------------------------------
+    def buscar_expresiones(self, doc, max_largo=6):
+        """Expresiones del diccionario presentes en la frase, por texto o por forma base.
+        Devuelve [(inicio, fin, expresión)] sin solapes, prefiriendo las más largas."""
+        palabras = [t for t in doc if not t.is_punct and not t.is_space]
+        encontradas = []
+        for largo in range(max_largo, 1, -1):
+            for i in range(len(palabras) - largo + 1):
+                trozo = palabras[i:i + largo]
+                texto = " ".join(norm(t.text) for t in trozo).replace("' ", "'")
+                lemas = " ".join(t.lemma_.lower() for t in trozo)
+                for candidata in (texto, lemas):
+                    if candidata in self.expresiones:
+                        ini, fin = trozo[0].i, trozo[-1].i
+                        if not any(not (fin < a or ini > b) for a, b, _ in encontradas):
+                            encontradas.append((ini, fin, candidata))
+                        break
+        return sorted(encontradas)
+
+    # --- traducción -----------------------------------------------------------------
+    def traduccion(self, lema, texto, tipo):
+        """La traducción más común: primero la de la acepción 1 del Wiktionary francés."""
+        for clave in (lema, texto, lema.lower(), norm(texto)):
+            entrada = self.dic.get(clave)
+            if not entrada:
+                continue
+            candidatos = [entrada[tipo]] if tipo in entrada else []
+            candidatos += [v for k, v in entrada.items() if k != tipo]
+            for datos in candidatos:
+                if datos.get("tr"):
+                    return datos["tr"][0], "traducción"
+            for datos in candidatos:
+                if datos.get("def"):
+                    return limpiar_definicion(datos["def"][0]), "definición"
+        return None, None
+
+
+def limpiar_definicion(d):
+    d = re.split(r"[;.]\s", d.strip())[0].strip().rstrip(".")
+    return d[:80] + ("…" if len(d) > 80 else "")

@@ -1,0 +1,64 @@
+name: Diccionario y análisis (prueba)
+
+# Se ejecuta al cambiar las herramientas del diccionario, o a mano desde la pestaña Actions.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "herramientas/diccionario/**"
+      - ".github/workflows/diccionario.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: diccionario
+  cancel-in-progress: true
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    defaults:
+      run:
+        working-directory: herramientas/diccionario
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar el analizador de francés
+        run: |
+          pip install "spacy>=3.8,<3.9"
+          python -m spacy download fr_core_news_md
+
+      - name: Construir diccionario y tablas de conjugación (Wiktionary)
+        run: python construir.py
+
+      - name: Probar con las frases de ejemplo
+        run: python probar.py diccionario.json.gz conjugaciones.json.gz > informe.md
+
+      - name: Guardar los archivos grandes como artefacto (no van al repositorio)
+        uses: actions/upload-artifact@v4
+        with:
+          name: diccionario
+          path: |
+            herramientas/diccionario/diccionario.json.gz
+            herramientas/diccionario/conjugaciones.json.gz
+          retention-days: 30
+
+      - name: Subir el informe al repositorio
+        run: |
+          mkdir -p ../../pruebas/resultados
+          cp informe.md estadisticas.json ejemplos_fuente.json ../../pruebas/resultados/
+          ls -la diccionario.json.gz conjugaciones.json.gz > ../../pruebas/resultados/tamanos.txt
+          cd ../..
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pruebas/resultados
+          git commit -m "Resultados de la prueba del diccionario" || exit 0
+          git pull --rebase
+          git push
