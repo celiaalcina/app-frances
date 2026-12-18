@@ -325,6 +325,8 @@ function abrirFicha(fi, ti) {
   dato(dl, 'Tipo', NOMBRES_TIPO[d.p] || d.p);
   dato(dl, 'Tiempo verbal', d.tv);
   dato(dl, 'Género', d.g === 'f' ? 'femenino' : d.g === 'm' ? 'masculino' : null);
+  $('ficha-frase').classList.toggle('oculto', !frase.trad);
+  $('ficha-frase-tr').textContent = frase.trad || '';
   const acciones = $('ficha-acciones');
   acciones.replaceChildren();
   if (d.p !== 'x') {

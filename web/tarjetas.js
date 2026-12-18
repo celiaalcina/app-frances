@@ -76,7 +76,7 @@ export function tarjetaDePalabra(d, frase, episodio) {
     tipo: 'vocabulario', categoria,
     frente, persona: esVerbo ? (d.per || null) : null,
     base: d.b || null, traduccion: d.tr || null,
-    detalle: { palabra: d.t, tiempo: d.tv || null, genero: d.g || null, tipo: d.p },
+    detalle: { palabra: d.t, tiempo: d.tv || null, genero: d.g || null, tipo: d.p, ejemplo_tr: frase?.trad || null },
     ejemplo: frase?.text || null, episodio: episodio || null, segundo: frase?.start ?? null,
   };
 }
@@ -85,7 +85,7 @@ export function tarjetaDeExpresion(expr, frase, episodio) {
   return {
     tipo: 'vocabulario', categoria: 'Expresiones',
     frente: expr.txt, persona: null, base: null, traduccion: expr.tr || null,
-    detalle: { tipo: 'phrase' },
+    detalle: { tipo: 'phrase', ejemplo_tr: frase?.trad || null },
     ejemplo: frase?.text || null, episodio: episodio || null, segundo: frase?.start ?? null,
   };
 }
@@ -234,7 +234,8 @@ function caras(t) {
   dato('Tiempo verbal', t.detalle?.tiempo);
   dato('Género', t.detalle?.genero === 'f' ? 'femenino' : t.detalle?.genero === 'm' ? 'masculino' : null);
   const ejemplo = t.ejemplo ? el('div', { class: 'ejemplo' },
-    el('button', { class: 'enlace', onclick: (ev) => { ev.stopPropagation(); ev.target.replaceWith(el('p', { class: 'ejemplo-texto' }, t.ejemplo)); } }, 'Ver ejemplo')) : null;
+    el('button', { class: 'enlace', onclick: (ev) => { ev.stopPropagation(); ev.target.replaceWith(el('p', { class: 'ejemplo-texto' }, t.ejemplo),
+      t.detalle?.ejemplo_tr ? el('p', { class: 'ejemplo-texto traducido' }, t.detalle.ejemplo_tr) : ''); } }, 'Ver ejemplo')) : null;
   const etiqueta = el('div', { class: 'etiqueta' }, SINGULAR[t.categoria] || 'palabra');
   if (sentido === 'fr-es') return { anverso: [etiqueta, ...fr], reverso: [...es, datos, ejemplo] };
   return { anverso: [etiqueta, ...es], reverso: [...fr, datos, ejemplo] };

@@ -182,3 +182,8 @@ button.icono.texto { font-size: 15px; color: var(--acento); padding: 6px 4px; }
 .valorar.dificil { background: #ffd479; }
 .valorar.bien { background: #8fd694; }
 .valorar.facil { background: #7cb7ff; }
+
+/* Traducción de la frase completa en la ficha */
+.frase-traducida { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--borde); }
+#ficha-frase-tr { font-size: 17px; line-height: 1.45; white-space: pre-wrap; color: var(--texto); }
+.ejemplo-texto.traducido { font-style: normal; color: var(--acento); }

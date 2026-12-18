@@ -39,7 +39,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: herramientas/diccionario
+          sparse-checkout: |
+            herramientas/diccionario
+            herramientas/traductor
 
       - name: Comprobar la conexión con Supabase
         if: env.USUARIO == '' || env.EPISODIO == ''
@@ -60,7 +62,10 @@ jobs:
         if: env.USUARIO != '' && env.EPISODIO != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download diccionario-actual -p "*.json.gz" --clobber
+        run: |
+          gh release download diccionario-actual -p "*.json.gz" --clobber
+          gh release download traductor-actual -p "traductor-fr-es.tar.gz" --clobber
+          tar -xzf traductor-fr-es.tar.gz
 
       - name: Analizar y guardar en Supabase
         if: env.USUARIO != '' && env.EPISODIO != ''

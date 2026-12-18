@@ -8,7 +8,9 @@ Salida (JSON):  {"version": 1, "frases": [ {
     "expr": [ {"ini": primer token, "fin": último token, "txt": expresión, "tr": traducción}, … ]
   }, … ]}
 
-Uso: python analizar_episodio.py subtitulos.json salida.json [diccionario.json.gz] [conjugaciones.json.gz]
+Cada frase lleva además "trad": su traducción completa al español (si está el traductor).
+
+Uso: python analizar_episodio.py subtitulos.json salida.json [diccionario.json.gz] [conjugaciones.json.gz] [carpeta_traductor]
 """
 
 import gzip
@@ -77,6 +79,7 @@ def main():
     entrada, salida = sys.argv[1], sys.argv[2]
     ruta_dic = sys.argv[3] if len(sys.argv) > 3 else os.path.join(AQUI, "diccionario.json.gz")
     ruta_lex = sys.argv[4] if len(sys.argv) > 4 else os.path.join(AQUI, "conjugaciones.json.gz")
+    ruta_trad = sys.argv[5] if len(sys.argv) > 5 else os.path.join(AQUI, "traductor-fr-es")
 
     t0 = time.time()
     an = Analizador(spacy.load("fr_core_news_md"), cargar_gz(ruta_dic), cargar_gz(ruta_lex))
@@ -98,6 +101,19 @@ def main():
         frases.append({"start": cue["start"], "end": cue["end"], "text": cue["text"], "tok": toks, "expr": exprs})
     t_analisis = time.time() - t1
 
+    # Traducción de las frases completas (opcional: solo si el traductor está descargado)
+    t2 = time.time()
+    traducidas = 0
+    if os.path.isdir(ruta_trad):
+        sys.path.insert(0, os.path.join(AQUI, "..", "traductor"))
+        from traducir import Traductor
+        trad = Traductor(ruta_trad).traducir_subtitulos([c["text"] for c in cues])
+        for frase, t in zip(frases, trad):
+            if t:
+                frase["trad"] = t
+                traducidas += 1
+    t_traduccion = time.time() - t2
+
     with open(salida, "w", encoding="utf-8") as f:
         json.dump({"version": 1, "frases": frases}, f, ensure_ascii=False, separators=(",", ":"))
     palabras = sum(1 for fr in frases for t in fr["tok"] if t["p"] not in ("sp", "punct"))
@@ -105,6 +121,7 @@ def main():
     print(json.dumps({
         "frases": len(frases), "frases_sin_analizar": fallidas, "palabras": palabras, "con_traduccion": con_tr,
         "segundos_carga": round(t_carga, 1), "segundos_analisis": round(t_analisis, 1),
+        "frases_traducidas": traducidas, "segundos_traduccion": round(t_traduccion, 1),
         "bytes_salida": os.path.getsize(salida),
     }, ensure_ascii=False))
 

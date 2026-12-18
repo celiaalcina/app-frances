@@ -26,6 +26,8 @@ class Traductor:
         piezas, mapa = [], []
         for i, texto in enumerate(textos):
             lineas = [l.strip() for l in texto.split("\n") if l.strip()]
+            if not lineas:
+                continue
             dialogo = len(lineas) > 1 and all(re.match(r"^[-–—]", l) for l in lineas)
             partes = [re.sub(r"^[-–—]\s*", "", l) for l in lineas] if dialogo else [" ".join(lineas)]
             for p in partes:
