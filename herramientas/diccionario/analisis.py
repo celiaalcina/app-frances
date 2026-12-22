@@ -203,13 +203,13 @@ class Analizador:
         return self.lema(tok), NOMBRE_SIMPLE.get(mt) if mt else None
 
     # --- forma conjugada y persona (para las flashcards de verbos) ------------------
-    def conjugacion(self, tok):
-        """(forma conjugada completa, persona) de un verbo: («suis venue», «je»), («vais revoir», «je»).
-        None si la palabra no es una forma conjugada (infinitivo o participio sueltos)."""
+    def grupo_verbal(self, tok):
+        """Las palabras que forman el verbo de «tok» en la frase: auxiliares, participio,
+        pronombre reflexivo o perífrasis («s'est rencontrés», «vais revoir», «venait de dire»).
+        Devuelve (palabras ordenadas, la que lleva la persona, el verbo principal) o None."""
         tv = self.tiempo_verbal(tok)
         if not tv or not tv[1]:
             return None
-        # El verbo principal del grupo y la forma que lleva la persona
         principal = tok
         # Solo se sube al verbo principal si es un participio (suis → venue);
         # en «sois honnête» la cabeza es un adjetivo y el verbo es «sois».
@@ -222,21 +222,28 @@ class Analizador:
                        if c.dep_ in ("aux:tense", "aux:pass", "cop") and c.lemma_ in ("avoir", "être")],
                       key=lambda c: c.i)
         conjugado = auxs[0] if auxs else principal
-        if "Inf" in conjugado.morph.get("VerbForm") or "Part" in conjugado.morph.get("VerbForm"):
-            if not auxs:
-                return None  # infinitivo o participio suelto: no hay persona
         grupo = auxs + [principal]
         if principal.lemma_ not in ("être", "avoir") and self.reflexivo(principal):
             # pronominal: «s'est rencontrés», «me suis levée»
             grupo += [c for c in principal.children if norm(c.text) in PRONOMBRES_REFLEXIVOS and c.dep_ != "nsubj"][:1]
         # Perífrasis: «vais revoir», «venait de dire»
         infs = [c for c in principal.children if c.dep_ in ("xcomp", "ccomp") and "Inf" in c.morph.get("VerbForm")]
-        if principal.lemma_ in ("aller", "venir") and infs and "perífrasis" not in tv[1] \
-                and ("proche" in tv[1] or "récent" in tv[1]):
+        if principal.lemma_ in ("aller", "venir") and infs and ("proche" in tv[1] or "récent" in tv[1]):
             inf = infs[0]
             prep = [g for g in inf.children if norm(g.text) in ("de", "d'")]
             grupo = [principal] + prep + [inf]
-        forma = " ".join(t.text for t in sorted(grupo, key=lambda t: t.i)).replace("' ", "'")
+        return sorted(grupo, key=lambda t: t.i), conjugado, principal
+
+    def conjugacion(self, tok):
+        """(forma conjugada completa, persona) de un verbo: («suis venue», «je»), («vais revoir», «je»).
+        None si la palabra no es una forma conjugada (infinitivo o participio sueltos)."""
+        g = self.grupo_verbal(tok)
+        if not g:
+            return None
+        grupo, conjugado, principal = g
+        if len(grupo) == 1 and ("Inf" in conjugado.morph.get("VerbForm") or "Part" in conjugado.morph.get("VerbForm")):
+            return None  # infinitivo o participio suelto: no hay persona
+        forma = " ".join(t.text for t in grupo).replace("' ", "'")
         return forma, self.persona(conjugado, principal)
 
     def persona(self, conjugado, principal):

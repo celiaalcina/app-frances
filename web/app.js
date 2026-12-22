@@ -102,6 +102,7 @@ function tiempoActual() {
 async function cargarEpisodio(id) {
   episodio = { id, frases: [], analizado: false, cargando: true };
   seleccion = null;
+  volverAlDirecto();
   cerrarFicha();
   const { data, error } = await sb.from('episodios').select('id,titulo,estado,error,subtitulos').eq('id', id).maybeSingle();
   if (episodio?.id !== id) return; // ya se cambió de episodio
@@ -188,6 +189,7 @@ function dibujarFrase(frase, fi) {
     if (d.e !== undefined) s.classList.add('en-expresion');
     if (seleccion && seleccion.fi === fi) {
       if (seleccion.ti === ti) s.classList.add('elegida');
+      else if (seleccion.vg !== undefined && d.vg === seleccion.vg) s.classList.add('elegida'); // verbo compuesto
       else if (seleccion.e !== undefined && d.e === seleccion.e) s.classList.add('elegida-expr');
     }
     div.append(s);
@@ -247,21 +249,29 @@ function centrar(el, alturaVisible) {
 
 // Si la usuaria desplaza las frases con el dedo, se deja de seguir el directo
 // hasta que pulse «Volver al directo».
-let ultimoToque = 0;
-['touchstart', 'touchmove', 'wheel'].forEach((ev) =>
-  $('frases').addEventListener(ev, () => { ultimoToque = performance.now(); }, { passive: true }));
+// Solo cuenta como desplazamiento manual arrastrar el dedo (o la rueda), no tocar una palabra.
+// Tras unos segundos sin tocar la pantalla, la app vuelve sola al directo.
+const VOLVER_SOLO_MS = 6000;
+let ultimoArrastre = -Infinity;
+['touchmove', 'wheel'].forEach((ev) =>
+  $('frases').addEventListener(ev, () => { ultimoArrastre = performance.now(); }, { passive: true }));
 $('frases').addEventListener('scroll', () => {
-  if (performance.now() - ultimoToque > 1200 || seleccion) return; // desplazamiento hecho por la app
+  if (performance.now() - ultimoArrastre > 1500 || seleccion) return; // desplazamiento hecho por la app
   const lejos = Math.abs($('frases').scrollTop - objetivoScroll) > 80;
   seguirDirecto = !lejos;
   $('btn-directo').classList.toggle('oculto', !lejos);
 });
 
-$('btn-directo').addEventListener('click', () => {
+function volverAlDirecto() {
   seguirDirecto = true;
   $('btn-directo').classList.add('oculto');
+  dibujado = '';
   centrar(anclaActual);
-});
+}
+$('btn-directo').addEventListener('click', volverAlDirecto);
+setInterval(() => {
+  if (!seguirDirecto && !seleccion && performance.now() - ultimoArrastre > VOLVER_SOLO_MS) volverAlDirecto();
+}, 1000);
 
 // ---------------------------------------------------------------------------
 // Mando: pausar / reanudar la serie en el ordenador
@@ -306,7 +316,7 @@ function abrirFicha(fi, ti) {
   const frase = episodio?.frases?.[fi];
   const d = frase?.tok?.[ti];
   if (!d) return;
-  seleccion = { fi, ti, e: d.e };
+  seleccion = { fi, ti, e: d.e, vg: d.vg };
   dibujado = '';
 
   const expr = d.e !== undefined ? frase.expr?.[d.e] : null;

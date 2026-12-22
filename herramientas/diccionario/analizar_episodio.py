@@ -44,6 +44,17 @@ def analizar_frase(an, doc):
         tr, _ = an.traduccion(txt, txt, "phrase")
         token_expr.update({k: len(exprs) for k in range(ini, fin + 1)})
         exprs.append({"ini": ini, "fin": fin, "txt": txt, "tr": tr})
+    # Verbos compuestos: todas sus palabras comparten «vg» (para resaltarlas juntas al tocar una)
+    grupo_de = {}
+    for tok in doc:
+        if tok.pos_ in ("VERB", "AUX") and tok.i not in grupo_de:
+            try:
+                g = an.grupo_verbal(tok)
+            except Exception:
+                g = None
+            if g and len(g[0]) > 1:
+                for t in g[0]:
+                    grupo_de.setdefault(t.i, g[0][0].i)
     toks = []
     for tok in doc:
         d = {"t": tok.text, "ws": tok.whitespace_}
@@ -69,6 +80,8 @@ def analizar_frase(an, doc):
                 genero = tok.morph.get("Gender")
                 if genero:
                     d["g"] = "f" if genero[0] == "Fem" else "m"
+            if tok.i in grupo_de:
+                d["vg"] = grupo_de[tok.i]
             if tok.i in token_expr:
                 d["e"] = token_expr[tok.i]
         toks.append(d)
